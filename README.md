@@ -56,7 +56,7 @@ Se implementó un **Cockpit Ejecutivo 360° de Cuentas por Cobrar** con:
 
 ## ⭐ 3. Modelo Estrella y Relaciones
 
-![Modelo Estrella CxC](imagenes/modelo_estrella.jpg)
+![Modelo Estrella Real en Power BI Desktop](imagenes/Screenshot_7.png)
 
 Todas las relaciones son **activas**, **uno a varios (`1:*`)** y con **filtro cruzado único** (de dimensión a hechos), con las llaves foráneas ocultas en `Fact_CuentasPorCobrar`:
 1. `Dim_Clientes[ID_Cliente]` `(1)` ──▶ `(*)` `Fact_CuentasPorCobrar[ID_Cliente]`
