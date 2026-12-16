@@ -426,6 +426,9 @@ RETURN
     & "</div>"
 ```
 
+![Tooltip Resumen Ejecutivo 360°](imagenes/tooltip_resumen_ejecutivo.png)
+
+
 #### 🔹 `TT_Antiguedad_Mora_HTML`
 - **Definición:** Tooltip `450×280` con peso `%` del tramo, barra SVG, facturas/clientes y plan de acción.
 - **Formato:** HTML + SVG | **Uso en Power BI:** Tooltip de `Antigüedad de Saldos por Tramo`.
@@ -456,6 +459,9 @@ RETURN
     & "<div style='font-size:11.5px;color:#E2E8F0;background:#162235;border-left:4px solid " & Accent & ";padding:8px 10px;border-radius:6px;line-height:1.4;'>&#127919; <strong>Plan de Acci&#243;n:</strong> " & Accion & "</div>"
     & "</div>"
 ```
+
+![Tooltip Antigüedad y Mora](imagenes/tooltip_antiguedad_mora.png)
+
 
 #### 🔹 `TT_Tendencia_Mensual_HTML`
 - **Definición:** Tooltip `460×280` con mini-gráfico SVG Facturado vs. Cobrado, brecha y `%` recaudo.
@@ -497,6 +503,9 @@ RETURN
     & "</div>"
 ```
 
+![Tooltip Tendencia Mensual](imagenes/tooltip_tendencia_mensual.png)
+
+
 #### 🔹 `TT_Metodo_Pago_HTML`
 - **Definición:** Tooltip `440×270` con anillo/gauge SVG dinámico, ticket promedio y transacciones.
 - **Formato:** HTML + SVG | **Uso en Power BI:** Tooltip de `Cobros por Método de Pago`.
@@ -529,6 +538,9 @@ RETURN
     & "<div style='font-size:11.5px;color:#E2E8F0;background:#162235;border-left:4px solid " & Accent & ";padding:8px 10px;border-radius:6px;'>&#9889; <strong>" & Metodo & "</strong> aporta el <strong style='color:" & Accent & ";'>" & FORMAT(Share, "0.0%") & "</strong> del recaudo total.</div>"
     & "</div>"
 ```
+
+![Tooltip Método de Pago](imagenes/tooltip_metodo_pago.png)
+
 
 
 ---
