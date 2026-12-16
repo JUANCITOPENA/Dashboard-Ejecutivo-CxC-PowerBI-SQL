@@ -1,6 +1,6 @@
 # 📊 Dashboard Ejecutivo de Cuentas por Cobrar (CxC) — Power BI (PBIP / PBIR / TMDL) + SQL Server
 
-![Dashboard Ejecutivo CxC](image_1d2b5720.jpg)
+![Dashboard Ejecutivo CxC — Captura Real](Screenshot_1.png)
 
 > **Solución End-to-End de Business Intelligence y Analítica Financiera** para la gestión integral de **Cuentas por Cobrar (CxC)**, construida sobre un **Modelo Estrella (Kimball)** en **SQL Server** y **Excel**, con **Power BI Desktop en formato modular PBIP / PBIR / TMDL**, paneles dinámicos en **HTML Content + SVG**, **4 Tooltips ejecutivos con storytelling** y tema oscuro **WCAG AAA**.
 
@@ -103,6 +103,22 @@ Todos los visuales HTML utilizan **`position:fixed;inset:0;width:100%;height:100
 | **`TT_Tendencia_Mensual_HTML`** | Tooltip de Facturado vs. Cobrado | **Mini-gráfico comparativo SVG** (Facturado azul vs. Cobrado turquesa), brecha mensual y `%` de recaudo. |
 | **`TT_Metodo_Pago_HTML`** | Tooltip de Donut Método Pago | **Anillo/Gauge SVG dinámico** con `%` de participación, ticket promedio y número de transacciones. |
 | **`Presentacion_Autor_HTML`** | Página `👨‍💻 Autor` | Perfil oficial con foto completa en Base64, **borde animado tipo olas con colores RD 🇩🇴 (`@keyframes rdWave`)** e iconos reales de tecnologías. |
+
+---
+
+## 📸 6. Galería Real del Proyecto (Dashboard, Tooltips HTML+SVG y Autor)
+
+### Vista Principal — Resumen Ejecutivo
+![Resumen Ejecutivo](Screenshot_1.png)
+
+### Tooltips Interactivos en HTML Content + SVG & Detalles
+![Tooltip y Vista 2](Screenshot_2.png)
+![Tooltip y Vista 3](Screenshot_3.png)
+![Tooltip y Vista 4](Screenshot_4.png)
+![Tooltip y Vista 5](Screenshot_5.png)
+
+### Presentación del Autor & Créditos
+![Presentación del Autor](Screenshot_6.png)
 
 ---
 
