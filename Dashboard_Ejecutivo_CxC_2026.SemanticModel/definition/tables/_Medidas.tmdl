@@ -235,7 +235,7 @@ table _Medidas
 		displayFolder: 03. Tarjetas Formateadas
 		lineageTag: e6da18ee-8f54-445a-9baa-902012eb3c3f
 
-	measure 'TT_Resumen_Ejecutivo_HTML' =
+	measure TT_Resumen_Ejecutivo_HTML =
 			VAR Cliente = COALESCE(SELECTEDVALUE(Dim_Clientes[Nombre_Cliente]), "Cartera Consolidada")
 			VAR Sector = COALESCE(SELECTEDVALUE(Dim_Clientes[Sector]), "Multi-sector")
 			VAR Fact = [Facturado Total]
@@ -268,7 +268,7 @@ table _Medidas
 		displayFolder: 06. Tooltips HTML
 		lineageTag: 6fb47029-2457-45d5-9f95-adb2b17140de
 
-	measure 'TT_Antiguedad_Mora_HTML' =
+	measure TT_Antiguedad_Mora_HTML =
 			VAR Tramo = COALESCE(SELECTEDVALUE(Dim_Estatus[Tramo_Mora]), "Todos los Tramos")
 			VAR IdEst = COALESCE(SELECTEDVALUE(Dim_Estatus[ID_Estatus]), 1)
 			VAR Monto = [Cartera Total]
@@ -296,7 +296,7 @@ table _Medidas
 		displayFolder: 06. Tooltips HTML
 		lineageTag: 2cb53a89-bcdc-4157-a812-1ebb9408bf3f
 
-	measure 'TT_Tendencia_Mensual_HTML' =
+	measure TT_Tendencia_Mensual_HTML =
 			VAR Mes = COALESCE(SELECTEDVALUE(Dim_Tiempo[Mes_Nombre]), "Per&#237;odo")
 			VAR Fact = [Facturado Total]
 			VAR Cob = [Cobrado Total]
@@ -333,7 +333,7 @@ table _Medidas
 		displayFolder: 06. Tooltips HTML
 		lineageTag: c85c8d9e-aaf8-4294-9daf-853fe7307c4e
 
-	measure 'TT_Metodo_Pago_HTML' =
+	measure TT_Metodo_Pago_HTML =
 			VAR Metodo = COALESCE(SELECTEDVALUE(Fact_CuentasPorCobrar[Metodo_Pago]), "Todos")
 			VAR Cob = [Cobrado Total]
 			VAR TotalCob = CALCULATE([Cobrado Total], ALL(Fact_CuentasPorCobrar[Metodo_Pago]))
