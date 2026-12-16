@@ -2,6 +2,8 @@
 
 ![Dashboard Ejecutivo CxC — Captura Real](imagenes/Screenshot_1.png)
 
+> 🌐 **Demo Interactiva en Vivo (Power BI Service):** [Abrir Dashboard Interactivo de Cuentas por Cobrar](https://app.powerbi.com/view?r=eyJrIjoiZDRmNGFjNDAtMTg1MS00M2VjLTk0NmQtYWUwYzJlYWEwM2Y0IiwidCI6IjMwOTE4NjllLTFiNWMtNDlhNy1iZWQwLTA1ODJiMjBlYzg0NSIsImMiOjJ9)
+
 > **Solución End-to-End de Business Intelligence y Analítica Financiera** para el control integral de **Cuentas por Cobrar (CxC)**, desarrollada sobre un **Modelo Estrella (Kimball)** en **SQL Server (2024–2026)** y **Excel**, con **Power BI Desktop en formato modular PBIP / PBIR / TMDL**, paneles dinámicos en **HTML Content + SVG**, **4 Tooltips ejecutivos con storytelling** y tema oscuro **WCAG AAA**.
 
 ---
