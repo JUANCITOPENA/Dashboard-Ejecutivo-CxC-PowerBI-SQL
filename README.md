@@ -1,6 +1,6 @@
 # 📊 Dashboard Ejecutivo de Cuentas por Cobrar (CxC) — Power BI (PBIP / PBIR / TMDL) + SQL Server
 
-![Dashboard Ejecutivo CxC](image_1d2b5720.jpg)
+![Dashboard Ejecutivo CxC — Captura Real en Power BI Desktop](screenshots/captura_dashboard_live.png)
 
 > **Solución End-to-End de Business Intelligence y Analítica Financiera** para la gestión integral de **Cuentas por Cobrar (CxC)**, construida sobre un **Modelo Estrella (Kimball)** en **SQL Server** y **Excel**, con **Power BI Desktop en formato modular PBIP / PBIR / TMDL**, paneles dinámicos en **HTML Content + SVG**, **4 Tooltips ejecutivos con storytelling** y tema oscuro **WCAG AAA**.
 
