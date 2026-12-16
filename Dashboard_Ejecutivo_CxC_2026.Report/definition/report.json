@@ -90,5 +90,8 @@
     "defaultDrillFilterOtherVisuals": true,
     "useEnhancedTooltips": false
   },
-  "linguisticSchemaSyncVersion": 2
+  "linguisticSchemaSyncVersion": 2,
+  "publicCustomVisuals": [
+    "htmlContent443BE3AD55E043BF878BED274D3A6855"
+  ]
 }
