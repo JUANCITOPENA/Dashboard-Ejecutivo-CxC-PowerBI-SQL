@@ -12,9 +12,11 @@ table _Medidas
 		lineageTag: df5d5756-bc43-4d3b-b559-cca4a02df8c8
 
 	measure 'Cartera Total' = COALESCE(SUM(Fact_CuentasPorCobrar[Saldo_Pendiente]), 0)
-		formatString: #,0
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: 01. KPIs Principales
 		lineageTag: fbc6c263-342f-4204-b63b-915a63d3d016
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-DO"}
 
 	measure 'Saldo Vencido' = COALESCE(CALCULATE([Cartera Total], Dim_Estatus[ID_Estatus] > 1), 0)
 		formatString: #,0
@@ -157,13 +159,11 @@ table _Medidas
 			VAR Dso = FORMAT([DSO Promedio Dias], "#,##0")
 			VAR Mora = FORMAT([Mora Promedio Vencida], "0.0")
 			RETURN
-			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#162235;border:1px solid #2B3B52;border-radius:8px;padding:14px 16px;font-family:Segoe UI,Arial,sans-serif;color:#E2E8F0;overflow:hidden;'>"
-			    & "<div style='font-size:14px;font-weight:700;color:#FFFFFF;margin-bottom:12px;'>&#128161; Insights Clave</div>"
-			    & "<ul style='margin:0;padding-left:18px;font-size:12px;line-height:1.55;color:#CBD5E1;'>"
-			    & "  <li style='margin-bottom:10px;'><strong style='color:#FFFFFF;'>Salud de cartera:</strong> <span style='color:#34D399;font-weight:700;'>" & PctCorr & "</span> de la cartera total se encuentra en estatus Corriente.</li>"
-			    & "  <li style='margin-bottom:10px;'><strong style='color:#FFFFFF;'>Concentraci&#243;n de riesgo:</strong> <span style='color:#F87171;font-weight:700;'>" & Pct90 & "</span> del saldo vencido corresponde a morosidad cr&#237;tica (+90 d&#237;as).</li>"
-			    & "  <li><strong style='color:#FFFFFF;'>Efectividad de cobranza:</strong> DSO promedio en <span style='color:#38BDF8;font-weight:700;'>" & Dso & " d&#237;as</span> (mora media vencida: " & Mora & " d&#237;as).</li>"
-			    & "</ul>"
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#162235;border:1px solid #2B3B52;border-radius:8px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#E2E8F0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'>"
+			    & "<div style='font-size:14px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;gap:6px;'>&#128161; Insights Clave Ejecutivos</div>"
+			    & "<div style='background:#0F172A;border-left:3px solid #22C55E;border-radius:6px;padding:7px 10px;font-size:11.5px;line-height:1.4;'><strong style='color:#FFFFFF;'>Salud de cartera:</strong> El <strong style='color:#22C55E;'>" & PctCorr & "</strong> de la cartera total est&#225; en estatus Corriente.</div>"
+			    & "<div style='background:#0F172A;border-left:3px solid #F87171;border-radius:6px;padding:7px 10px;font-size:11.5px;line-height:1.4;'><strong style='color:#FFFFFF;'>Concentraci&#243;n de riesgo:</strong> El <strong style='color:#F87171;'>" & Pct90 & "</strong> del saldo vencido corresponde a mora cr&#237;tica (+90 d&#237;as).</div>"
+			    & "<div style='background:#0F172A;border-left:3px solid #38BDF8;border-radius:6px;padding:7px 10px;font-size:11.5px;line-height:1.4;'><strong style='color:#FFFFFF;'>Efectividad de cobranza:</strong> DSO promedio en <strong style='color:#38BDF8;'>" & Dso & " d&#237;as</strong> (mora media vencida: <strong>" & Mora & " d&#237;as</strong>).</div>"
 			    & "</div>"
 		displayFolder: 04. Narrativa y HTML
 		lineageTag: e91a60a2-cbc3-4a30-b6be-5ba9437afd0c
@@ -235,7 +235,7 @@ table _Medidas
 		displayFolder: 03. Tarjetas Formateadas
 		lineageTag: e6da18ee-8f54-445a-9baa-902012eb3c3f
 
-	measure TT_Resumen_Ejecutivo_HTML =
+	measure 'TT_Resumen_Ejecutivo_HTML' =
 			VAR Cliente = COALESCE(SELECTEDVALUE(Dim_Clientes[Nombre_Cliente]), "Cartera Consolidada")
 			VAR Sector = COALESCE(SELECTEDVALUE(Dim_Clientes[Sector]), "Multi-sector")
 			VAR Fact = [Facturado Total]
@@ -243,30 +243,32 @@ table _Medidas
 			VAR Sal = [Cartera Total]
 			VAR Mora = COALESCE(AVERAGE(Fact_CuentasPorCobrar[Dias_Mora]), 0)
 			VAR PctCob = DIVIDE(Cob, Fact, 0)
-			VAR BarW = INT(ROUND(MIN(MAX(PctCob, 0), 1) * 290, 0))
+			VAR BarW = INT(ROUND(MIN(MAX(PctCob, 0), 1) * 420, 0))
 			VAR BarColor = IF(PctCob >= 0.85, "#22C55E", IF(PctCob >= 0.60, "#F59E0B", "#EF4444"))
 			VAR Badge = IF(Mora = 0, "&#128994; Al d&#237;a", IF(Mora <= 60, "&#128993; Seguimiento", "&#128308; Acci&#243;n Cr&#237;tica"))
-			VAR Insight = IF(Mora = 0, "Cliente con comportamiento saludable y pagos puntuales.", IF(Mora <= 60, "Requiere recordatorio preventivo de cobranza esta semana.", "Escalar a comit&#233; de cr&#233;dito y bloqueo temporal de l&#237;nea."))
+			VAR Insight = IF(Mora = 0, "Cliente con comportamiento saludable y pagos puntuales. Mantener condiciones actuales.", IF(Mora <= 60, "Requiere recordatorio preventivo de cobranza y seguimiento directo esta semana.", "Riesgo elevado: escalar a comit&#233; de cr&#233;dito y evaluar bloqueo temporal de l&#237;nea."))
 			RETURN
-			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1px solid #38BDF8;border-radius:10px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;overflow:hidden;'>"
-			    & "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'>"
-			    & "  <div style='font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:225px;'>&#128202; " & Cliente & "</div>"
-			    & "  <div style='font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:#1E293B;color:" & BarColor & ";'>" & Badge & "</div>"
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1.5px solid #38BDF8;border-radius:12px;padding:16px 18px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'>"
+			    & "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			    & "  <div style='font-size:15px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;'>&#128202; " & Cliente & "</div>"
+			    & "  <div style='font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;background:#1E293B;color:" & BarColor & ";border:1px solid " & BarColor & ";'>" & Badge & "</div>"
 			    & "</div>"
-			    & "<div style='font-size:10px;color:#94A3B8;margin-bottom:8px;'>Sector: <strong style='color:#CBD5E1;'>" & Sector & "</strong> &bull; Mora media: <strong style='color:" & BarColor & ";'>" & FORMAT(Mora, "#,##0") & " d&#237;as</strong></div>"
-			    & "<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;'>"
-			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:6px;'><div style='font-size:9px;color:#94A3B8;'>Facturado</div><div style='font-size:12px;font-weight:700;color:#38BDF8;'>RD$ " & FORMAT(Fact, "#,##0") & "</div></div>"
-			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:6px;'><div style='font-size:9px;color:#94A3B8;'>Cobrado</div><div style='font-size:12px;font-weight:700;color:#22C55E;'>RD$ " & FORMAT(Cob, "#,##0") & "</div></div>"
-			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:6px;'><div style='font-size:9px;color:#94A3B8;'>Pendiente</div><div style='font-size:12px;font-weight:700;color:#F59E0B;'>RD$ " & FORMAT(Sal, "#,##0") & "</div></div>"
+			    & "<div style='font-size:11.5px;color:#94A3B8;'>Sector: <strong style='color:#E2E8F0;'>" & Sector & "</strong> &bull; Mora promedio: <strong style='color:" & BarColor & ";'>" & FORMAT(Mora, "#,##0") & " d&#237;as</strong></div>"
+			    & "<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;'>"
+			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:8px;padding:8px 10px;'><div style='font-size:10px;color:#94A3B8;margin-bottom:2px;'>Facturado</div><div style='font-size:14px;font-weight:800;color:#38BDF8;'>RD$ " & FORMAT(Fact, "#,##0") & "</div></div>"
+			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:8px;padding:8px 10px;'><div style='font-size:10px;color:#94A3B8;margin-bottom:2px;'>Cobrado</div><div style='font-size:14px;font-weight:800;color:#22C55E;'>RD$ " & FORMAT(Cob, "#,##0") & "</div></div>"
+			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:8px;padding:8px 10px;'><div style='font-size:10px;color:#94A3B8;margin-bottom:2px;'>Pendiente</div><div style='font-size:14px;font-weight:800;color:#F59E0B;'>RD$ " & FORMAT(Sal, "#,##0") & "</div></div>"
 			    & "</div>"
-			    & "<div style='font-size:10px;color:#CBD5E1;margin-bottom:4px;display:flex;justify-content:space-between;'><span>Tasa de Recuperaci&#243;n</span><strong style='color:" & BarColor & ";'>" & FORMAT(PctCob, "0.0%") & "</strong></div>"
-			    & "<svg width='100%' height='12' viewBox='0 0 290 12' style='margin-bottom:8px;'><rect x='0' y='2' width='290' height='8' rx='4' fill='#1E293B'/><rect x='0' y='2' width='" & BarW & "' height='8' rx='4' fill='" & BarColor & "'/></svg>"
-			    & "<div style='font-size:10px;color:#CBD5E1;background:#162235;border-left:3px solid " & BarColor & ";padding:6px 8px;border-radius:4px;line-height:1.35;'>&#128161; <strong>Acci&#243;n:</strong> " & Insight & "</div>"
+			    & "<div>"
+			    & "  <div style='font-size:11px;color:#CBD5E1;margin-bottom:5px;display:flex;justify-content:space-between;'><span>Tasa de Recuperaci&#243;n de Cartera</span><strong style='color:" & BarColor & ";'>" & FORMAT(PctCob, "0.0%") & "</strong></div>"
+			    & "  <svg width='100%' height='14' viewBox='0 0 420 14'><rect x='0' y='2' width='420' height='10' rx='5' fill='#1E293B'/><rect x='0' y='2' width='" & BarW & "' height='10' rx='5' fill='" & BarColor & "'/></svg>"
+			    & "</div>"
+			    & "<div style='font-size:11.5px;color:#E2E8F0;background:#162235;border-left:4px solid " & BarColor & ";padding:8px 10px;border-radius:6px;line-height:1.45;'>&#128161; <strong>Recomendaci&#243;n Ejecutiva:</strong> " & Insight & "</div>"
 			    & "</div>"
 		displayFolder: 06. Tooltips HTML
 		lineageTag: 6fb47029-2457-45d5-9f95-adb2b17140de
 
-	measure TT_Antiguedad_Mora_HTML =
+	measure 'TT_Antiguedad_Mora_HTML' =
 			VAR Tramo = COALESCE(SELECTEDVALUE(Dim_Estatus[Tramo_Mora]), "Todos los Tramos")
 			VAR IdEst = COALESCE(SELECTEDVALUE(Dim_Estatus[ID_Estatus]), 1)
 			VAR Monto = [Cartera Total]
@@ -275,61 +277,63 @@ table _Medidas
 			VAR Facs = COUNTROWS(Fact_CuentasPorCobrar)
 			VAR Clis = DISTINCTCOUNT(Fact_CuentasPorCobrar[ID_Cliente])
 			VAR Accent = SWITCH(IdEst, 1, "#1B7A9E", 2, "#2196C4", 3, "#F59E0B", 4, "#EA580C", "#DC2626")
-			VAR BarW = INT(ROUND(MIN(MAX(Share, 0), 1) * 280, 0))
+			VAR BarW = INT(ROUND(MIN(MAX(Share, 0), 1) * 390, 0))
 			VAR Accion = SWITCH(IdEst, 1, "Cartera sana vigente. Mantener recordatorio autom&#225;tico previo al vencimiento.", 2, "Mora temprana: enviar estado de cuenta y llamada de cortes&#237;a.", 3, "Mora moderada: activar acuerdo de pago con el vendedor asignado.", 4, "Riesgo alto: suspender cr&#233;dito adicional y escalar a gerencia.", "Riesgo cr&#237;tico (+90d): gesti&#243;n legal / cobro compulsivo prioritario.")
 			RETURN
-			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1px solid " & Accent & ";border-radius:10px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;overflow:hidden;'>"
-			    & "<div style='font-size:13px;font-weight:700;color:#FFFFFF;margin-bottom:2px;'>&#9201;&#65039; Tramo: <span style='color:" & Accent & ";'>" & Tramo & "</span></div>"
-			    & "<div style='font-size:22px;font-weight:800;color:#FFFFFF;margin-bottom:6px;'>RD$ " & FORMAT(Monto, "#,##0") & "</div>"
-			    & "<div style='display:flex;justify-content:space-between;font-size:11px;color:#CBD5E1;margin-bottom:4px;'><span>Peso sobre Cartera Total</span><strong style='color:" & Accent & ";'>" & FORMAT(Share, "0.0%") & "</strong></div>"
-			    & "<svg width='100%' height='12' viewBox='0 0 280 12' style='margin-bottom:8px;'><rect x='0' y='2' width='280' height='8' rx='4' fill='#1E293B'/><rect x='0' y='2' width='" & BarW & "' height='8' rx='4' fill='" & Accent & "'/></svg>"
-			    & "<div style='display:flex;gap:10px;margin-bottom:8px;font-size:11px;'>"
-			    & "  <div style='flex:1;background:#162235;border-radius:6px;padding:6px 8px;border:1px solid #2B3B52;'><span style='color:#94A3B8;'>Facturas:</span> <strong style='color:#FFFFFF;'>" & FORMAT(Facs, "#,##0") & "</strong></div>"
-			    & "  <div style='flex:1;background:#162235;border-radius:6px;padding:6px 8px;border:1px solid #2B3B52;'><span style='color:#94A3B8;'>Clientes:</span> <strong style='color:#FFFFFF;'>" & FORMAT(Clis, "#,##0") & "</strong></div>"
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1.5px solid " & Accent & ";border-radius:12px;padding:16px 18px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'>"
+			    & "<div style='font-size:15px;font-weight:700;color:#FFFFFF;'>&#9201;&#65039; Tramo de Antig&#252;edad: <span style='color:" & Accent & ";'>" & Tramo & "</span></div>"
+			    & "<div style='font-size:26px;font-weight:800;color:#FFFFFF;'>RD$ " & FORMAT(Monto, "#,##0") & "</div>"
+			    & "<div>"
+			    & "  <div style='display:flex;justify-content:space-between;font-size:11.5px;color:#CBD5E1;margin-bottom:5px;'><span>Participaci&#243;n sobre Cartera Total</span><strong style='color:" & Accent & ";'>" & FORMAT(Share, "0.0%") & "</strong></div>"
+			    & "  <svg width='100%' height='14' viewBox='0 0 390 14'><rect x='0' y='2' width='390' height='10' rx='5' fill='#1E293B'/><rect x='0' y='2' width='" & BarW & "' height='10' rx='5' fill='" & Accent & "'/></svg>"
 			    & "</div>"
-			    & "<div style='font-size:10px;color:#CBD5E1;background:#162235;border-left:3px solid " & Accent & ";padding:6px 8px;border-radius:4px;line-height:1.35;'>&#127919; <strong>Storytelling:</strong> " & Accion & "</div>"
+			    & "<div style='display:flex;gap:10px;font-size:12px;'>"
+			    & "  <div style='flex:1;background:#162235;border-radius:8px;padding:8px 10px;border:1px solid #2B3B52;'><span style='color:#94A3B8;'>Facturas:</span> <strong style='color:#FFFFFF;'>" & FORMAT(Facs, "#,##0") & "</strong></div>"
+			    & "  <div style='flex:1;background:#162235;border-radius:8px;padding:8px 10px;border:1px solid #2B3B52;'><span style='color:#94A3B8;'>Clientes:</span> <strong style='color:#FFFFFF;'>" & FORMAT(Clis, "#,##0") & "</strong></div>"
+			    & "</div>"
+			    & "<div style='font-size:11.5px;color:#E2E8F0;background:#162235;border-left:4px solid " & Accent & ";padding:8px 10px;border-radius:6px;line-height:1.4;'>&#127919; <strong>Plan de Acci&#243;n:</strong> " & Accion & "</div>"
 			    & "</div>"
 		displayFolder: 06. Tooltips HTML
 		lineageTag: 2cb53a89-bcdc-4157-a812-1ebb9408bf3f
 
-	measure TT_Tendencia_Mensual_HTML =
+	measure 'TT_Tendencia_Mensual_HTML' =
 			VAR Mes = COALESCE(SELECTEDVALUE(Dim_Tiempo[Mes_Nombre]), "Per&#237;odo")
 			VAR Fact = [Facturado Total]
 			VAR Cob = [Cobrado Total]
 			VAR Brecha = Fact - Cob
 			VAR Efic = DIVIDE(Cob, Fact, 0)
 			VAR MaxVal = MAX(Fact, Cob)
-			VAR HFact = INT(ROUND(DIVIDE(Fact, MaxVal, 0) * 58, 0))
-			VAR HCob = INT(ROUND(DIVIDE(Cob, MaxVal, 0) * 58, 0))
-			VAR YFact = 64 - HFact
-			VAR YCob = 64 - HCob
+			VAR HFact = INT(ROUND(DIVIDE(Fact, MaxVal, 0) * 76, 0))
+			VAR HCob = INT(ROUND(DIVIDE(Cob, MaxVal, 0) * 76, 0))
+			VAR YFact = 84 - HFact
+			VAR YCob = 84 - HCob
 			VAR EficColor = IF(Efic >= 0.90, "#22C55E", IF(Efic >= 0.75, "#F59E0B", "#EF4444"))
 			RETURN
-			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1px solid #2563EB;border-radius:10px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;overflow:hidden;'>"
-			    & "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;'>"
-			    & "  <div style='font-size:13px;font-weight:700;'>&#128200; Desempe&#241;o Mensual: <span style='color:#38BDF8;'>" & Mes & "</span></div>"
-			    & "  <div style='font-size:11px;font-weight:700;color:" & EficColor & ";'>" & FORMAT(Efic, "0.0%") & " Cobrado</div>"
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1.5px solid #2563EB;border-radius:12px;padding:16px 18px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'>"
+			    & "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			    & "  <div style='font-size:15px;font-weight:800;'>&#128200; Desempe&#241;o: <span style='color:#38BDF8;'>" & Mes & "</span></div>"
+			    & "  <div style='font-size:12px;font-weight:800;color:" & EficColor & ";background:#162235;padding:3px 10px;border-radius:10px;border:1px solid " & EficColor & ";'>" & FORMAT(Efic, "0.0%") & " Cobrado</div>"
 			    & "</div>"
-			    & "<div style='display:flex;gap:12px;align-items:center;margin-bottom:8px;'>"
-			    & "  <svg width='115' height='74' viewBox='0 0 115 74' style='background:#162235;border-radius:6px;border:1px solid #2B3B52;'>"
-			    & "    <rect x='18' y='" & YFact & "' width='30' height='" & HFact & "' rx='4' fill='#2563EB'/>"
-			    & "    <rect x='64' y='" & YCob & "' width='30' height='" & HCob & "' rx='4' fill='#2DD4BF'/>"
-			    & "    <line x1='8' y1='64' x2='107' y2='64' stroke='#475569' stroke-width='1'/>"
-			    & "    <text x='33' y='72' font-size='8' fill='#CBD5E1' text-anchor='middle'>Fact.</text>"
-			    & "    <text x='79' y='72' font-size='8' fill='#CBD5E1' text-anchor='middle'>Cobr.</text>"
+			    & "<div style='display:flex;gap:16px;align-items:center;'>"
+			    & "  <svg width='145' height='98' viewBox='0 0 145 98' style='background:#162235;border-radius:8px;border:1px solid #2B3B52;'>"
+			    & "    <rect x='24' y='" & YFact & "' width='36' height='" & HFact & "' rx='5' fill='#2563EB'/>"
+			    & "    <rect x='84' y='" & YCob & "' width='36' height='" & HCob & "' rx='5' fill='#2DD4BF'/>"
+			    & "    <line x1='10' y1='84' x2='135' y2='84' stroke='#475569' stroke-width='1.5'/>"
+			    & "    <text x='42' y='95' font-size='9' fill='#CBD5E1' text-anchor='middle'>Facturado</text>"
+			    & "    <text x='102' y='95' font-size='9' fill='#CBD5E1' text-anchor='middle'>Cobrado</text>"
 			    & "  </svg>"
-			    & "  <div style='flex:1;font-size:11px;line-height:1.65;'>"
+			    & "  <div style='flex:1;font-size:12.5px;line-height:1.85;'>"
 			    & "    <div>&#128309; Facturado: <strong style='color:#FFFFFF;'>RD$ " & FORMAT(Fact, "#,##0") & "</strong></div>"
 			    & "    <div>&#128994; Cobrado: <strong style='color:#2DD4BF;'>RD$ " & FORMAT(Cob, "#,##0") & "</strong></div>"
 			    & "    <div>&#9888;&#65039; Brecha: <strong style='color:#F59E0B;'>RD$ " & FORMAT(Brecha, "#,##0") & "</strong></div>"
 			    & "  </div>"
 			    & "</div>"
-			    & "<div style='font-size:10px;color:#CBD5E1;background:#162235;border-left:3px solid " & EficColor & ";padding:6px 8px;border-radius:4px;'>&#128161; En <strong>" & Mes & "</strong> se recuper&#243; el <strong style='color:" & EficColor & ";'>" & FORMAT(Efic, "0.0%") & "</strong> de lo facturado.</div>"
+			    & "<div style='font-size:11.5px;color:#E2E8F0;background:#162235;border-left:4px solid " & EficColor & ";padding:8px 10px;border-radius:6px;'>&#128161; En <strong>" & Mes & "</strong> se recuper&#243; el <strong style='color:" & EficColor & ";'>" & FORMAT(Efic, "0.0%") & "</strong> del monto facturado.</div>"
 			    & "</div>"
 		displayFolder: 06. Tooltips HTML
 		lineageTag: c85c8d9e-aaf8-4294-9daf-853fe7307c4e
 
-	measure TT_Metodo_Pago_HTML =
+	measure 'TT_Metodo_Pago_HTML' =
 			VAR Metodo = COALESCE(SELECTEDVALUE(Fact_CuentasPorCobrar[Metodo_Pago]), "Todos")
 			VAR Cob = [Cobrado Total]
 			VAR TotalCob = CALCULATE([Cobrado Total], ALL(Fact_CuentasPorCobrar[Metodo_Pago]))
@@ -338,23 +342,23 @@ table _Medidas
 			VAR Ticket = DIVIDE(Cob, Facs, 0)
 			VAR Accent = SWITCH(Metodo, "Transferencia", "#0284C7", "Cheque", "#2563EB", "Tarjeta", "#F59E0B", "#FB7185")
 			VAR Emoji = SWITCH(Metodo, "Transferencia", "&#127974;", "Cheque", "&#129534;", "Tarjeta", "&#128179;", "&#128181;")
-			VAR Dash = INT(ROUND(MIN(MAX(Share, 0), 1) * 176, 0))
+			VAR Dash = INT(ROUND(MIN(MAX(Share, 0), 1) * 226, 0))
 			RETURN
-			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1px solid " & Accent & ";border-radius:10px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;overflow:hidden;'>"
-			    & "<div style='font-size:13px;font-weight:700;margin-bottom:8px;'>" & Emoji & " M&#233;todo de Pago: <span style='color:" & Accent & ";'>" & Metodo & "</span></div>"
-			    & "<div style='display:flex;gap:12px;align-items:center;margin-bottom:10px;'>"
-			    & "  <svg width='72' height='72' viewBox='0 0 72 72'>"
-			    & "    <circle cx='36' cy='36' r='28' fill='none' stroke='#1E293B' stroke-width='8'/>"
-			    & "    <circle cx='36' cy='36' r='28' fill='none' stroke='" & Accent & "' stroke-width='8' stroke-dasharray='" & Dash & " 176' transform='rotate(-90 36 36)'/>"
-			    & "    <text x='36' y='40' font-size='12' font-weight='700' fill='#FFFFFF' text-anchor='middle'>" & FORMAT(Share, "0%") & "</text>"
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1.5px solid " & Accent & ";border-radius:12px;padding:16px 18px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'>"
+			    & "<div style='font-size:15px;font-weight:800;'>" & Emoji & " M&#233;todo de Pago: <span style='color:" & Accent & ";'>" & Metodo & "</span></div>"
+			    & "<div style='display:flex;gap:16px;align-items:center;'>"
+			    & "  <svg width='92' height='92' viewBox='0 0 92 92'>"
+			    & "    <circle cx='46' cy='46' r='36' fill='none' stroke='#1E293B' stroke-width='10'/>"
+			    & "    <circle cx='46' cy='46' r='36' fill='none' stroke='" & Accent & "' stroke-width='10' stroke-dasharray='" & Dash & " 226' transform='rotate(-90 46 46)'/>"
+			    & "    <text x='46' y='51' font-size='15' font-weight='800' fill='#FFFFFF' text-anchor='middle'>" & FORMAT(Share, "0%") & "</text>"
 			    & "  </svg>"
-			    & "  <div style='flex:1;font-size:11px;line-height:1.65;'>"
+			    & "  <div style='flex:1;font-size:12.5px;line-height:1.85;'>"
 			    & "    <div>Total Cobrado: <strong style='color:#FFFFFF;'>RD$ " & FORMAT(Cob, "#,##0") & "</strong></div>"
 			    & "    <div>Ticket Promedio: <strong style='color:#38BDF8;'>RD$ " & FORMAT(Ticket, "#,##0") & "</strong></div>"
 			    & "    <div>Transacciones: <strong style='color:#CBD5E1;'>" & FORMAT(Facs, "#,##0") & "</strong></div>"
 			    & "  </div>"
 			    & "</div>"
-			    & "<div style='font-size:10px;color:#CBD5E1;background:#162235;border-left:3px solid " & Accent & ";padding:6px 8px;border-radius:4px;'>&#9889; <strong>" & Metodo & "</strong> representa el <strong style='color:" & Accent & ";'>" & FORMAT(Share, "0.0%") & "</strong> del recaudo total.</div>"
+			    & "<div style='font-size:11.5px;color:#E2E8F0;background:#162235;border-left:4px solid " & Accent & ";padding:8px 10px;border-radius:6px;'>&#9889; <strong>" & Metodo & "</strong> aporta el <strong style='color:" & Accent & ";'>" & FORMAT(Share, "0.0%") & "</strong> del recaudo total.</div>"
 			    & "</div>"
 		displayFolder: 06. Tooltips HTML
 		lineageTag: b820d559-3606-476f-8de7-0be78a386b0d

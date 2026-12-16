@@ -3,8 +3,8 @@
   "name": "TT_Resumen_Ejecutivo",
   "displayName": "TT Resumen Ejecutivo",
   "displayOption": "ActualSize",
-  "height": 230,
-  "width": 380,
+  "height": 300,
+  "width": 480,
   "type": "Tooltip",
   "visibility": "HiddenInViewMode",
   "objects": {

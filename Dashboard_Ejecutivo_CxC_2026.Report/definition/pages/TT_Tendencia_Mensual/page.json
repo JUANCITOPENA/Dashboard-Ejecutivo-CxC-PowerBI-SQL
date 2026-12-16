@@ -3,8 +3,8 @@
   "name": "TT_Tendencia_Mensual",
   "displayName": "TT Tendencia Mensual",
   "displayOption": "ActualSize",
-  "height": 220,
-  "width": 380,
+  "height": 280,
+  "width": 460,
   "type": "Tooltip",
   "visibility": "HiddenInViewMode",
   "objects": {

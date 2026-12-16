@@ -1,5 +1,10 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/localSettings/1.2.0/schema.json",
   "userConsent": {},
-  "securityBindingsSignature": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAhdJIW8/EWEOuZ5GqDb/sEQAAAAACAAAAAAAQZgAAAAEAACAAAAC+zuBQiKy9SN8QFd7Uey8j6xYYpI6ligDBV2ZWDi4StQAAAAAOgAAAAAIAACAAAAA+avLZx/zZ542J1fk1txTZFhABOmpU9Cheyt1vHIc9p1AAAAAyKhB2j6d3YCajxDLQu4efdcT2dapm8/Kk2Uj0rvY7NasDWuCAmzZapNsba7sJ9y4lRQOUbP8dHsOwX5S3L59zbJANMiClaIW+iLNwJ0Gk10AAAABx2TczC6QIHkcWOREsKiRXjX+HEe0V58ERTLhWa7quwxUxsuJW4qXDKccfVwn2QtvKv+akS3XH51HTuMzUxhGh"
+  "remoteArtifacts": [
+    {
+      "datasetId": "704b22fa-4449-45c8-be05-a588c09d8f5f"
+    }
+  ],
+  "securityBindingsSignature": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAhdJIW8/EWEOuZ5GqDb/sEQAAAAACAAAAAAAQZgAAAAEAACAAAAD8raDauKfdPiS71sxkZUDb2xKJJ95uH9hE/FqcmhjI+wAAAAAOgAAAAAIAACAAAACKd5N/raAq8EsG9D3EigXarQ2mW/0U+D4B+FXCFe0OrlAAAABTWjFf+LF8Fi+g/JBrdEDfz1ULIHJX+qniHL4z0D+/nfy6wqIdFEpPgBcPjcJz3kLclmI+WhNre+SdIKE5rwr5+Gn7B3RyC81kKUTSdZlVIkAAAADTzNYl1SMZCeVplMHDuJWfHviMJXLx4mc3RMtq57ngZhdoiBpXEmxh/yxUUm859bH9gVbBAVMAg9iw8+fPNkgL"
 }

@@ -3,8 +3,8 @@
   "name": "TT_Antiguedad_Mora",
   "displayName": "TT Antigüedad Mora",
   "displayOption": "ActualSize",
-  "height": 220,
-  "width": 360,
+  "height": 280,
+  "width": 450,
   "type": "Tooltip",
   "visibility": "HiddenInViewMode",
   "objects": {
