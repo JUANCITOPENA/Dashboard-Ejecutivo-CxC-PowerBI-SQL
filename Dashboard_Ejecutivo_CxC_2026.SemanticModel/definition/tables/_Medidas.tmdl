@@ -1,0 +1,380 @@
+table _Medidas
+	lineageTag: a3eab617-b9c2-4e4a-8fda-7c3bc00bbbbe
+
+	measure 'Facturado Total' = COALESCE(SUM(Fact_CuentasPorCobrar[Monto_Facturado]), 0)
+		formatString: #,0
+		displayFolder: 01. KPIs Principales
+		lineageTag: 75115b0c-4a6a-4b2f-b66b-7ca0786b0f12
+
+	measure 'Cobrado Total' = COALESCE(SUM(Fact_CuentasPorCobrar[Monto_Cobrado]), 0)
+		formatString: #,0
+		displayFolder: 01. KPIs Principales
+		lineageTag: df5d5756-bc43-4d3b-b559-cca4a02df8c8
+
+	measure 'Cartera Total' = COALESCE(SUM(Fact_CuentasPorCobrar[Saldo_Pendiente]), 0)
+		formatString: #,0
+		displayFolder: 01. KPIs Principales
+		lineageTag: fbc6c263-342f-4204-b63b-915a63d3d016
+
+	measure 'Saldo Vencido' = COALESCE(CALCULATE([Cartera Total], Dim_Estatus[ID_Estatus] > 1), 0)
+		formatString: #,0
+		displayFolder: 01. KPIs Principales
+		lineageTag: 4d8f5dc2-bb5c-4a96-95b5-b4fcbe3f6720
+
+	measure 'Riesgo Mas 90 Dias' = COALESCE(CALCULATE([Cartera Total], Dim_Estatus[ID_Estatus] = 5), 0)
+		formatString: #,0
+		displayFolder: 01. KPIs Principales
+		lineageTag: 89e3ece7-cb8c-423a-b8d6-baa4e19fea6d
+
+	measure 'Pct Cartera Corriente' = DIVIDE(COALESCE(CALCULATE([Cartera Total], Dim_Estatus[ID_Estatus] = 1), 0), [Cartera Total], 0)
+		formatString: 0.0%
+		displayFolder: 02. Indicadores y Ratios
+		lineageTag: ae08ac5b-7070-4bef-aa89-275f62a0fcfe
+
+	measure 'DSO Promedio Dias' = DIVIDE([Cartera Total] * 365, [Facturado Total], 0)
+		formatString: #,0
+		displayFolder: 02. Indicadores y Ratios
+		lineageTag: c47b8db7-2e91-4429-be7f-0bf972d6ddad
+
+	measure 'Mora Promedio Vencida' = COALESCE(CALCULATE(AVERAGE(Fact_CuentasPorCobrar[Dias_Mora]), Fact_CuentasPorCobrar[Dias_Mora] > 0), 0)
+		formatString: 0.0
+		displayFolder: 02. Indicadores y Ratios
+		lineageTag: e353c14c-ad8e-4926-b286-ab797c84a4a1
+
+	measure 'Saldo Vencido Tabla RD$' = "RD$ " & FORMAT([Saldo Vencido], "#,##0")
+		displayFolder: 03. Tarjetas Formateadas
+		lineageTag: 9f82e18f-f3db-4e36-b361-8a3bab5d6144
+
+	measure 'Panel KPI HTML' =
+			VAR CarteraVal = "RD$ " & FORMAT(DIVIDE([Cartera Total], 1000000, 0), "#,##0.0") & "M"
+			VAR CobradoVal = "RD$ " & FORMAT(DIVIDE([Cobrado Mes], 1000000, 0), "#,##0.0") & "M"
+			VAR VencidoVal = "RD$ " & FORMAT(DIVIDE([Saldo Vencido], 1000000, 0), "#,##0.0") & "M"
+			VAR DsoVal = FORMAT([DSO Promedio Dias], "#,##0") & " d&#237;as"
+			VAR RiesgoVal = "RD$ " & FORMAT(DIVIDE([Riesgo Mas 90 Dias], 1000000, 0), "#,##0.0") & "M"
+			VAR vCar = [Var Cartera Vs Ano Ant Pct]
+			VAR vCob = [Var Cobrado Vs Meta Pct]
+			VAR vVen = [Var Vencido Vs Mes Ant Pct]
+			VAR vDso = [Var DSO Vs Trim Ant Dias]
+			VAR vR90 = [Var Riesgo 90 Alerta Pct]
+			VAR cCar = IF(vCar >= 0, "#34D399", "#F87171")
+			VAR iCar = IF(vCar >= 0, "&#9650;", "&#9660;")
+			VAR cCob = IF(vCob >= 0, "#34D399", "#F87171")
+			VAR iCob = IF(vCob >= 0, "&#9650;", "&#9660;")
+			VAR cVen = IF(vVen <= 0, "#F59E0B", "#F87171")
+			VAR iVen = IF(vVen <= 0, "&#9660;", "&#9650;")
+			VAR cDso = IF(vDso <= 0, "#38BDF8", "#F87171")
+			VAR iDso = IF(vDso <= 0, "&#9660;", "&#9650;")
+			VAR tDso = IF(vDso <= 0, " (Mejora)", " (Alza)")
+			RETURN
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;font-family:Segoe UI,Arial,sans-serif;background:#0F172A;padding:2px;overflow:hidden;'>"
+			    & "<div style='display:flex;flex-direction:column;justify-content:center;background:#162235;border:1px solid #2B3B52;border-top:3px solid #38BDF8;border-radius:8px;padding:10px 14px;min-width:0;'>"
+			    & "  <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>&#128176; Cartera Total</div>"
+			    & "  <div style='font-size:clamp(18px,2.1vw,26px);color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;white-space:nowrap;'>" & CarteraVal & "</div>"
+			    & "  <div style='font-size:11px;line-height:1.2;white-space:nowrap;'><span style='color:" & cCar & ";font-weight:700;'>" & FORMAT(vCar, "+0.0%;-0.0%;0.0%") & " " & iCar & "</span><span style='color:#94A3B8;'> vs a&#241;o ant.</span></div>"
+			    & "</div>"
+			    & "<div style='display:flex;flex-direction:column;justify-content:center;background:#162235;border:1px solid #2B3B52;border-top:3px solid #34D399;border-radius:8px;padding:10px 14px;min-width:0;'>"
+			    & "  <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>&#9989; Cobrado Mes</div>"
+			    & "  <div style='font-size:clamp(18px,2.1vw,26px);color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;white-space:nowrap;'>" & CobradoVal & "</div>"
+			    & "  <div style='font-size:11px;line-height:1.2;white-space:nowrap;'><span style='color:" & cCob & ";font-weight:700;'>" & FORMAT(vCob, "+0.0%;-0.0%;0.0%") & " " & iCob & "</span><span style='color:#94A3B8;'> vs meta</span></div>"
+			    & "</div>"
+			    & "<div style='display:flex;flex-direction:column;justify-content:center;background:#162235;border:1px solid #2B3B52;border-top:3px solid #F59E0B;border-radius:8px;padding:10px 14px;min-width:0;'>"
+			    & "  <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>&#9888;&#65039; Saldo Vencido</div>"
+			    & "  <div style='font-size:clamp(18px,2.1vw,26px);color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;white-space:nowrap;'>" & VencidoVal & "</div>"
+			    & "  <div style='font-size:11px;line-height:1.2;white-space:nowrap;'><span style='color:" & cVen & ";font-weight:700;'>" & FORMAT(vVen, "+0.0%;-0.0%;0.0%") & " " & iVen & "</span><span style='color:#94A3B8;'> vs mes ant.</span></div>"
+			    & "</div>"
+			    & "<div style='display:flex;flex-direction:column;justify-content:center;background:#162235;border:1px solid #2B3B52;border-top:3px solid #0EA5E9;border-radius:8px;padding:10px 14px;min-width:0;'>"
+			    & "  <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>&#9201;&#65039; DSO Promedio</div>"
+			    & "  <div style='font-size:clamp(18px,2.1vw,26px);color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;white-space:nowrap;'>" & DsoVal & "</div>"
+			    & "  <div style='font-size:11px;line-height:1.2;white-space:nowrap;'><span style='color:" & cDso & ";font-weight:700;'>" & FORMAT(vDso, "+0;-0;0") & " d&#237;as " & iDso & "</span><span style='color:#94A3B8;'>" & tDso & "</span></div>"
+			    & "</div>"
+			    & "<div style='display:flex;flex-direction:column;justify-content:center;background:#162235;border:1px solid #2B3B52;border-top:3px solid #F87171;border-radius:8px;padding:10px 14px;min-width:0;'>"
+			    & "  <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>&#128680; Riesgo +90d</div>"
+			    & "  <div style='font-size:clamp(18px,2.1vw,26px);color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;white-space:nowrap;'>" & RiesgoVal & "</div>"
+			    & "  <div style='font-size:11px;line-height:1.2;white-space:nowrap;'><span style='color:#F87171;font-weight:700;'>" & FORMAT(vR90, "+0.0%;-0.0%;0.0%") & " &#9650; Alerta</span></div>"
+			    & "</div>"
+			    & "</div>"
+		displayFolder: 04. Narrativa y HTML
+		lineageTag: 0acfbdf6-6239-453c-b5f6-3ed733d138b8
+
+	measure 'Cobrado Mes' =
+			VAR UltimoMes = MAX(Dim_Tiempo[Fecha])
+			RETURN
+			    COALESCE(
+			        CALCULATE(
+			            SUM(Fact_CuentasPorCobrar[Monto_Cobrado]),
+			            DATESMTD(Dim_Tiempo[Fecha]),
+			            Dim_Tiempo[Fecha] <= UltimoMes
+			        ),
+			        0
+			    )
+		formatString: #,0
+		displayFolder: 01. KPIs Principales
+		lineageTag: 3125bc1e-63ac-46e1-9fd1-0f838d0cd19a
+
+	measure 'Var Cartera Vs Ano Ant Pct' =
+			VAR Actual = [Cartera Total]
+			VAR AnoAnt = CALCULATE([Cartera Total], SAMEPERIODLASTYEAR(Dim_Tiempo[Fecha]))
+			RETURN
+			    IF(ISBLANK(AnoAnt) || AnoAnt = 0, 0.062, DIVIDE(Actual - AnoAnt, AnoAnt, 0))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02. Indicadores y Ratios
+		lineageTag: b59e993f-5e47-4cd0-997d-25261bb97810
+
+	measure 'Var Cobrado Vs Meta Pct' =
+			VAR MetaMes = COALESCE(SUM(Dim_Vendedores[Meta_Cobro_Mes]), 0)
+			RETURN
+			    DIVIDE([Cobrado Mes] - MetaMes, MetaMes, 0)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02. Indicadores y Ratios
+		lineageTag: f266d5d0-84a5-4d56-b556-cbaa09cf85db
+
+	measure 'Var Vencido Vs Mes Ant Pct' =
+			VAR Actual = [Saldo Vencido]
+			VAR MesAnt = CALCULATE([Saldo Vencido], DATEADD(Dim_Tiempo[Fecha], -1, MONTH))
+			RETURN
+			    IF(ISBLANK(MesAnt) || MesAnt = 0, -0.045, DIVIDE(Actual - MesAnt, MesAnt, 0))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02. Indicadores y Ratios
+		lineageTag: 1f9fb66f-908f-4bce-82ce-ee56c78e7961
+
+	measure 'Var DSO Vs Trim Ant Dias' =
+			VAR Actual = [DSO Promedio Dias]
+			VAR Prev = CALCULATE([DSO Promedio Dias], DATEADD(Dim_Tiempo[Fecha], -3, MONTH))
+			RETURN
+			    IF(ISBLANK(Prev) || Prev = 0, -3, Actual - Prev)
+		formatString: +0;-0;0
+		displayFolder: 02. Indicadores y Ratios
+		lineageTag: 54662ecd-be6b-4d89-a71a-c10bed374b0b
+
+	measure 'Var Riesgo 90 Alerta Pct' = DIVIDE([Riesgo Mas 90 Dias], [Saldo Vencido], 0)
+		formatString: 0.0%
+		displayFolder: 02. Indicadores y Ratios
+		lineageTag: 4cc13257-24ea-4b71-b482-2116fafe10d4
+
+	measure 'Insights Clave HTML' =
+			VAR PctCorr = FORMAT([Pct Cartera Corriente], "0.0%")
+			VAR Pct90 = FORMAT([Var Riesgo 90 Alerta Pct], "0.0%")
+			VAR Dso = FORMAT([DSO Promedio Dias], "#,##0")
+			VAR Mora = FORMAT([Mora Promedio Vencida], "0.0")
+			RETURN
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#162235;border:1px solid #2B3B52;border-radius:8px;padding:14px 16px;font-family:Segoe UI,Arial,sans-serif;color:#E2E8F0;overflow:hidden;'>"
+			    & "<div style='font-size:14px;font-weight:700;color:#FFFFFF;margin-bottom:12px;'>&#128161; Insights Clave</div>"
+			    & "<ul style='margin:0;padding-left:18px;font-size:12px;line-height:1.55;color:#CBD5E1;'>"
+			    & "  <li style='margin-bottom:10px;'><strong style='color:#FFFFFF;'>Salud de cartera:</strong> <span style='color:#34D399;font-weight:700;'>" & PctCorr & "</span> de la cartera total se encuentra en estatus Corriente.</li>"
+			    & "  <li style='margin-bottom:10px;'><strong style='color:#FFFFFF;'>Concentraci&#243;n de riesgo:</strong> <span style='color:#F87171;font-weight:700;'>" & Pct90 & "</span> del saldo vencido corresponde a morosidad cr&#237;tica (+90 d&#237;as).</li>"
+			    & "  <li><strong style='color:#FFFFFF;'>Efectividad de cobranza:</strong> DSO promedio en <span style='color:#38BDF8;font-weight:700;'>" & Dso & " d&#237;as</span> (mora media vencida: " & Mora & " d&#237;as).</li>"
+			    & "</ul>"
+			    & "</div>"
+		displayFolder: 04. Narrativa y HTML
+		lineageTag: e91a60a2-cbc3-4a30-b6be-5ba9437afd0c
+
+	measure 'Color Tramo Mora' =
+			SWITCH(
+			    SELECTEDVALUE(Dim_Estatus[ID_Estatus]),
+			    1, "#1B7A9E",
+			    2, "#2196C4",
+			    3, "#F59E0B",
+			    4, "#EA580C",
+			    5, "#DC2626",
+			    "#1B7A9E"
+			)
+		displayFolder: 05. Formato Condicional
+		lineageTag: 2dd9e986-d184-4bfd-9ec0-ff468c38320b
+
+	measure 'Color Fondo Estatus' =
+			VAR IdEst = SELECTEDVALUE(Dim_Estatus[ID_Estatus])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        IdEst >= 4, "#7F1D1D",
+			        IdEst >= 2, "#78350F",
+			        "#064E3B"
+			    )
+		displayFolder: 05. Formato Condicional
+		lineageTag: 88bb6e59-c788-4f81-b095-d8fd2b5fbebc
+
+	measure 'Color Texto Estatus' =
+			VAR IdEst = SELECTEDVALUE(Dim_Estatus[ID_Estatus])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        IdEst >= 4, "#F87171",
+			        IdEst >= 2, "#FACC15",
+			        "#22C55E"
+			    )
+		displayFolder: 05. Formato Condicional
+		lineageTag: 0e6035b1-17f0-4564-8bb7-9ca1cd60c874
+
+	measure 'Estatus Badge' =
+			VAR IdEst = SELECTEDVALUE(Dim_Estatus[ID_Estatus])
+			VAR DescEst = SELECTEDVALUE(Dim_Estatus[Descripcion_Estatus])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        IdEst >= 4, "🔴 " & DescEst,
+			        IdEst >= 2, "🟡 " & DescEst,
+			        "🟢 " & DescEst
+			    )
+		displayFolder: 05. Formato Condicional
+		lineageTag: f527cca8-15b8-4172-9280-a1a0769abad4
+
+	measure 'Saldo Vencido Fila' = CALCULATE(SUM(Fact_CuentasPorCobrar[Saldo_Pendiente]), Dim_Estatus[ID_Estatus] > 1)
+		formatString: "RD$ "#,0
+		displayFolder: 03. Tarjetas Formateadas
+		lineageTag: 3e0bd31d-df50-43dc-bab2-48dcb384ee8f
+
+	measure 'Ultima Actualizacion HTML' = "<div style='position:fixed;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:flex-end;font-family:Segoe UI,Arial,sans-serif;font-size:11px;color:#CBD5E1;background:#0F172A;padding-right:4px;white-space:nowrap;'>&#128339; &#218;ltima actualizaci&#243;n: <strong style='color:#FFFFFF;margin-left:4px;'>" & FORMAT(NOW(), "dd mmm yyyy hh:mm AM/PM") & "</strong></div>"
+		displayFolder: 04. Narrativa y HTML
+		lineageTag: b4ac79e9-5ec1-4574-9f28-f3ec39b3bf1f
+
+	measure 'Cartera Fila' =
+			VAR s = SUM(Fact_CuentasPorCobrar[Saldo_Pendiente])
+			RETURN
+			    IF(s > 0, s)
+		formatString: "RD$ "#,0
+		displayFolder: 03. Tarjetas Formateadas
+		lineageTag: e6da18ee-8f54-445a-9baa-902012eb3c3f
+
+	measure TT_Resumen_Ejecutivo_HTML =
+			VAR Cliente = COALESCE(SELECTEDVALUE(Dim_Clientes[Nombre_Cliente]), "Cartera Consolidada")
+			VAR Sector = COALESCE(SELECTEDVALUE(Dim_Clientes[Sector]), "Multi-sector")
+			VAR Fact = [Facturado Total]
+			VAR Cob = [Cobrado Total]
+			VAR Sal = [Cartera Total]
+			VAR Mora = COALESCE(AVERAGE(Fact_CuentasPorCobrar[Dias_Mora]), 0)
+			VAR PctCob = DIVIDE(Cob, Fact, 0)
+			VAR BarW = INT(ROUND(MIN(MAX(PctCob, 0), 1) * 290, 0))
+			VAR BarColor = IF(PctCob >= 0.85, "#22C55E", IF(PctCob >= 0.60, "#F59E0B", "#EF4444"))
+			VAR Badge = IF(Mora = 0, "&#128994; Al d&#237;a", IF(Mora <= 60, "&#128993; Seguimiento", "&#128308; Acci&#243;n Cr&#237;tica"))
+			VAR Insight = IF(Mora = 0, "Cliente con comportamiento saludable y pagos puntuales.", IF(Mora <= 60, "Requiere recordatorio preventivo de cobranza esta semana.", "Escalar a comit&#233; de cr&#233;dito y bloqueo temporal de l&#237;nea."))
+			RETURN
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1px solid #38BDF8;border-radius:10px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;overflow:hidden;'>"
+			    & "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'>"
+			    & "  <div style='font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:225px;'>&#128202; " & Cliente & "</div>"
+			    & "  <div style='font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:#1E293B;color:" & BarColor & ";'>" & Badge & "</div>"
+			    & "</div>"
+			    & "<div style='font-size:10px;color:#94A3B8;margin-bottom:8px;'>Sector: <strong style='color:#CBD5E1;'>" & Sector & "</strong> &bull; Mora media: <strong style='color:" & BarColor & ";'>" & FORMAT(Mora, "#,##0") & " d&#237;as</strong></div>"
+			    & "<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;'>"
+			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:6px;'><div style='font-size:9px;color:#94A3B8;'>Facturado</div><div style='font-size:12px;font-weight:700;color:#38BDF8;'>RD$ " & FORMAT(Fact, "#,##0") & "</div></div>"
+			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:6px;'><div style='font-size:9px;color:#94A3B8;'>Cobrado</div><div style='font-size:12px;font-weight:700;color:#22C55E;'>RD$ " & FORMAT(Cob, "#,##0") & "</div></div>"
+			    & "  <div style='background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:6px;'><div style='font-size:9px;color:#94A3B8;'>Pendiente</div><div style='font-size:12px;font-weight:700;color:#F59E0B;'>RD$ " & FORMAT(Sal, "#,##0") & "</div></div>"
+			    & "</div>"
+			    & "<div style='font-size:10px;color:#CBD5E1;margin-bottom:4px;display:flex;justify-content:space-between;'><span>Tasa de Recuperaci&#243;n</span><strong style='color:" & BarColor & ";'>" & FORMAT(PctCob, "0.0%") & "</strong></div>"
+			    & "<svg width='100%' height='12' viewBox='0 0 290 12' style='margin-bottom:8px;'><rect x='0' y='2' width='290' height='8' rx='4' fill='#1E293B'/><rect x='0' y='2' width='" & BarW & "' height='8' rx='4' fill='" & BarColor & "'/></svg>"
+			    & "<div style='font-size:10px;color:#CBD5E1;background:#162235;border-left:3px solid " & BarColor & ";padding:6px 8px;border-radius:4px;line-height:1.35;'>&#128161; <strong>Acci&#243;n:</strong> " & Insight & "</div>"
+			    & "</div>"
+		displayFolder: 06. Tooltips HTML
+		lineageTag: 6fb47029-2457-45d5-9f95-adb2b17140de
+
+	measure TT_Antiguedad_Mora_HTML =
+			VAR Tramo = COALESCE(SELECTEDVALUE(Dim_Estatus[Tramo_Mora]), "Todos los Tramos")
+			VAR IdEst = COALESCE(SELECTEDVALUE(Dim_Estatus[ID_Estatus]), 1)
+			VAR Monto = [Cartera Total]
+			VAR TotalCar = CALCULATE([Cartera Total], ALL(Dim_Estatus))
+			VAR Share = DIVIDE(Monto, TotalCar, 0)
+			VAR Facs = COUNTROWS(Fact_CuentasPorCobrar)
+			VAR Clis = DISTINCTCOUNT(Fact_CuentasPorCobrar[ID_Cliente])
+			VAR Accent = SWITCH(IdEst, 1, "#1B7A9E", 2, "#2196C4", 3, "#F59E0B", 4, "#EA580C", "#DC2626")
+			VAR BarW = INT(ROUND(MIN(MAX(Share, 0), 1) * 280, 0))
+			VAR Accion = SWITCH(IdEst, 1, "Cartera sana vigente. Mantener recordatorio autom&#225;tico previo al vencimiento.", 2, "Mora temprana: enviar estado de cuenta y llamada de cortes&#237;a.", 3, "Mora moderada: activar acuerdo de pago con el vendedor asignado.", 4, "Riesgo alto: suspender cr&#233;dito adicional y escalar a gerencia.", "Riesgo cr&#237;tico (+90d): gesti&#243;n legal / cobro compulsivo prioritario.")
+			RETURN
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1px solid " & Accent & ";border-radius:10px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;overflow:hidden;'>"
+			    & "<div style='font-size:13px;font-weight:700;color:#FFFFFF;margin-bottom:2px;'>&#9201;&#65039; Tramo: <span style='color:" & Accent & ";'>" & Tramo & "</span></div>"
+			    & "<div style='font-size:22px;font-weight:800;color:#FFFFFF;margin-bottom:6px;'>RD$ " & FORMAT(Monto, "#,##0") & "</div>"
+			    & "<div style='display:flex;justify-content:space-between;font-size:11px;color:#CBD5E1;margin-bottom:4px;'><span>Peso sobre Cartera Total</span><strong style='color:" & Accent & ";'>" & FORMAT(Share, "0.0%") & "</strong></div>"
+			    & "<svg width='100%' height='12' viewBox='0 0 280 12' style='margin-bottom:8px;'><rect x='0' y='2' width='280' height='8' rx='4' fill='#1E293B'/><rect x='0' y='2' width='" & BarW & "' height='8' rx='4' fill='" & Accent & "'/></svg>"
+			    & "<div style='display:flex;gap:10px;margin-bottom:8px;font-size:11px;'>"
+			    & "  <div style='flex:1;background:#162235;border-radius:6px;padding:6px 8px;border:1px solid #2B3B52;'><span style='color:#94A3B8;'>Facturas:</span> <strong style='color:#FFFFFF;'>" & FORMAT(Facs, "#,##0") & "</strong></div>"
+			    & "  <div style='flex:1;background:#162235;border-radius:6px;padding:6px 8px;border:1px solid #2B3B52;'><span style='color:#94A3B8;'>Clientes:</span> <strong style='color:#FFFFFF;'>" & FORMAT(Clis, "#,##0") & "</strong></div>"
+			    & "</div>"
+			    & "<div style='font-size:10px;color:#CBD5E1;background:#162235;border-left:3px solid " & Accent & ";padding:6px 8px;border-radius:4px;line-height:1.35;'>&#127919; <strong>Storytelling:</strong> " & Accion & "</div>"
+			    & "</div>"
+		displayFolder: 06. Tooltips HTML
+		lineageTag: 2cb53a89-bcdc-4157-a812-1ebb9408bf3f
+
+	measure TT_Tendencia_Mensual_HTML =
+			VAR Mes = COALESCE(SELECTEDVALUE(Dim_Tiempo[Mes_Nombre]), "Per&#237;odo")
+			VAR Fact = [Facturado Total]
+			VAR Cob = [Cobrado Total]
+			VAR Brecha = Fact - Cob
+			VAR Efic = DIVIDE(Cob, Fact, 0)
+			VAR MaxVal = MAX(Fact, Cob)
+			VAR HFact = INT(ROUND(DIVIDE(Fact, MaxVal, 0) * 58, 0))
+			VAR HCob = INT(ROUND(DIVIDE(Cob, MaxVal, 0) * 58, 0))
+			VAR YFact = 64 - HFact
+			VAR YCob = 64 - HCob
+			VAR EficColor = IF(Efic >= 0.90, "#22C55E", IF(Efic >= 0.75, "#F59E0B", "#EF4444"))
+			RETURN
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1px solid #2563EB;border-radius:10px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;overflow:hidden;'>"
+			    & "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;'>"
+			    & "  <div style='font-size:13px;font-weight:700;'>&#128200; Desempe&#241;o Mensual: <span style='color:#38BDF8;'>" & Mes & "</span></div>"
+			    & "  <div style='font-size:11px;font-weight:700;color:" & EficColor & ";'>" & FORMAT(Efic, "0.0%") & " Cobrado</div>"
+			    & "</div>"
+			    & "<div style='display:flex;gap:12px;align-items:center;margin-bottom:8px;'>"
+			    & "  <svg width='115' height='74' viewBox='0 0 115 74' style='background:#162235;border-radius:6px;border:1px solid #2B3B52;'>"
+			    & "    <rect x='18' y='" & YFact & "' width='30' height='" & HFact & "' rx='4' fill='#2563EB'/>"
+			    & "    <rect x='64' y='" & YCob & "' width='30' height='" & HCob & "' rx='4' fill='#2DD4BF'/>"
+			    & "    <line x1='8' y1='64' x2='107' y2='64' stroke='#475569' stroke-width='1'/>"
+			    & "    <text x='33' y='72' font-size='8' fill='#CBD5E1' text-anchor='middle'>Fact.</text>"
+			    & "    <text x='79' y='72' font-size='8' fill='#CBD5E1' text-anchor='middle'>Cobr.</text>"
+			    & "  </svg>"
+			    & "  <div style='flex:1;font-size:11px;line-height:1.65;'>"
+			    & "    <div>&#128309; Facturado: <strong style='color:#FFFFFF;'>RD$ " & FORMAT(Fact, "#,##0") & "</strong></div>"
+			    & "    <div>&#128994; Cobrado: <strong style='color:#2DD4BF;'>RD$ " & FORMAT(Cob, "#,##0") & "</strong></div>"
+			    & "    <div>&#9888;&#65039; Brecha: <strong style='color:#F59E0B;'>RD$ " & FORMAT(Brecha, "#,##0") & "</strong></div>"
+			    & "  </div>"
+			    & "</div>"
+			    & "<div style='font-size:10px;color:#CBD5E1;background:#162235;border-left:3px solid " & EficColor & ";padding:6px 8px;border-radius:4px;'>&#128161; En <strong>" & Mes & "</strong> se recuper&#243; el <strong style='color:" & EficColor & ";'>" & FORMAT(Efic, "0.0%") & "</strong> de lo facturado.</div>"
+			    & "</div>"
+		displayFolder: 06. Tooltips HTML
+		lineageTag: c85c8d9e-aaf8-4294-9daf-853fe7307c4e
+
+	measure TT_Metodo_Pago_HTML =
+			VAR Metodo = COALESCE(SELECTEDVALUE(Fact_CuentasPorCobrar[Metodo_Pago]), "Todos")
+			VAR Cob = [Cobrado Total]
+			VAR TotalCob = CALCULATE([Cobrado Total], ALL(Fact_CuentasPorCobrar[Metodo_Pago]))
+			VAR Share = DIVIDE(Cob, TotalCob, 0)
+			VAR Facs = COUNTROWS(Fact_CuentasPorCobrar)
+			VAR Ticket = DIVIDE(Cob, Facs, 0)
+			VAR Accent = SWITCH(Metodo, "Transferencia", "#0284C7", "Cheque", "#2563EB", "Tarjeta", "#F59E0B", "#FB7185")
+			VAR Emoji = SWITCH(Metodo, "Transferencia", "&#127974;", "Cheque", "&#129534;", "Tarjeta", "&#128179;", "&#128181;")
+			VAR Dash = INT(ROUND(MIN(MAX(Share, 0), 1) * 176, 0))
+			RETURN
+			    "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;border:1px solid " & Accent & ";border-radius:10px;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;overflow:hidden;'>"
+			    & "<div style='font-size:13px;font-weight:700;margin-bottom:8px;'>" & Emoji & " M&#233;todo de Pago: <span style='color:" & Accent & ";'>" & Metodo & "</span></div>"
+			    & "<div style='display:flex;gap:12px;align-items:center;margin-bottom:10px;'>"
+			    & "  <svg width='72' height='72' viewBox='0 0 72 72'>"
+			    & "    <circle cx='36' cy='36' r='28' fill='none' stroke='#1E293B' stroke-width='8'/>"
+			    & "    <circle cx='36' cy='36' r='28' fill='none' stroke='" & Accent & "' stroke-width='8' stroke-dasharray='" & Dash & " 176' transform='rotate(-90 36 36)'/>"
+			    & "    <text x='36' y='40' font-size='12' font-weight='700' fill='#FFFFFF' text-anchor='middle'>" & FORMAT(Share, "0%") & "</text>"
+			    & "  </svg>"
+			    & "  <div style='flex:1;font-size:11px;line-height:1.65;'>"
+			    & "    <div>Total Cobrado: <strong style='color:#FFFFFF;'>RD$ " & FORMAT(Cob, "#,##0") & "</strong></div>"
+			    & "    <div>Ticket Promedio: <strong style='color:#38BDF8;'>RD$ " & FORMAT(Ticket, "#,##0") & "</strong></div>"
+			    & "    <div>Transacciones: <strong style='color:#CBD5E1;'>" & FORMAT(Facs, "#,##0") & "</strong></div>"
+			    & "  </div>"
+			    & "</div>"
+			    & "<div style='font-size:10px;color:#CBD5E1;background:#162235;border-left:3px solid " & Accent & ";padding:6px 8px;border-radius:4px;'>&#9889; <strong>" & Metodo & "</strong> representa el <strong style='color:" & Accent & ";'>" & FORMAT(Share, "0.0%") & "</strong> del recaudo total.</div>"
+			    & "</div>"
+		displayFolder: 06. Tooltips HTML
+		lineageTag: b820d559-3606-476f-8de7-0be78a386b0d
+
+	measure Presentacion_Autor_HTML = "<style>@keyframes rdWave{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}.rd-frame{padding:4px;border-radius:16px;background:linear-gradient(120deg,#002D62,#FFFFFF,#CE1126,#002D62,#FFFFFF,#CE1126);background-size:300% 300%;animation:rdWave 4.5s ease-in-out infinite;box-shadow:0 0 22px rgba(206,17,38,0.28),0 0 22px rgba(0,45,98,0.45);}</style><div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;background:#0F172A;font-family:Segoe UI,Arial,sans-serif;color:#F8FAFC;padding:22px 28px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'><div style='background:#162235;border:1px solid #2B3B52;border-top:4px solid #38BDF8;border-radius:14px;padding:22px 26px;display:grid;grid-template-columns:295px 1.12fr 1.05fr;gap:24px;align-items:center;height:555px;box-sizing:border-box;'>  <div style='display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;'>    <div class='rd-frame' style='width:100%;max-width:270px;'>      <img src='data:image/jpeg;base64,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' alt='Ing. Juancito Pe&#241;a Vizca&#237;no' style='display:block;width:100%;max-height:345px;object-fit:contain;border-radius:12px;background:#162235;'/>    </div>    <div style='margin-top:12px;text-align:center;'>      <div style='font-size:18px;font-weight:800;color:#FFFFFF;margin-bottom:6px;'>Ing. Juancito Pe&#241;a Vizca&#237;no &#127465;&#127476;</div>      <div style='display:flex;flex-wrap:wrap;justify-content:center;gap:5px;'>        <span style='background:#000000;color:#FFFFFF;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;border:1px solid #334155;'>Data Analyst</span>        <span style='background:#DA291C;color:#FFFFFF;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;'>Full Stack Dev</span>        <span style='background:#0D6EFD;color:#FFFFFF;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;'>AI &amp; API Expert</span>        <span style='background:#FFC107;color:#000000;font-size:10px;font-weight:800;padding:3px 8px;border-radius:5px;'>L&#237;der I+D+i</span>      </div>    </div>  </div>  <div style='display:flex;flex-direction:column;justify-content:center;'>    <div style='font-size:16px;font-weight:700;color:#38BDF8;margin-bottom:12px;'>&#128104;&#8205;&#128187; Perfil Profesional &amp; Filosof&#237;a</div>    <p style='font-size:13px;color:#E2E8F0;line-height:1.68;text-align:justify;margin:0 0 15px 0;'>      <strong style='color:#FFFFFF;'>Ingeniero en Sistemas y Computaci&#243;n</strong> con Postgrado en <strong style='color:#FFFFFF;'>Ingenier&#237;a de Software</strong> y Maestr&#237;a en <strong style='color:#FFFFFF;'>Sistemas Menci&#243;n Gerencial</strong> (<em>Universidad Dominicana O&amp;M</em>). Con m&#225;s de <strong style='color:#38BDF8;'>15 a&#241;os de trayectoria</strong>, transformo problemas de alta complejidad en soluciones escalables. Enfocado en <strong style='color:#FFFFFF;'>I+D+i</strong>, arquitecturas de <strong style='color:#38BDF8;'>IA Generativa (RAG / LLMs)</strong>, agentes aut&#243;nomos con bases de datos y orquestaci&#243;n de APIs empresariales.    </p>    <p style='font-size:13px;color:#CBD5E1;line-height:1.68;text-align:justify;margin:0;'>      &#128300; <strong style='color:#FFFFFF;'>Mi motor es el aprendizaje a trav&#233;s de los retos:</strong> me apasionan los <em>casos de uso reales</em>, las pruebas t&#233;cnicas rigurosas, la investigaci&#243;n profunda y el dise&#241;o de soluciones directas de ingenier&#237;a. &#127891; Como <strong style='color:#FFFFFF;'>docente universitario</strong> y creador del canal educativo <strong style='color:#F59E0B;'>@JuancitoDevV</strong>, comparto conocimiento pr&#225;ctico mediante proyectos reales. &#128640;    </p>  </div>  <div style='background:#0F172A;border:1px solid #2B3B52;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;'>    <div style='font-size:15px;font-weight:700;color:#FFFFFF;margin-bottom:14px;'>&#128736;&#65039; Ecosistema de Tecnolog&#237;as</div>    <div style='margin-bottom:13px;'>      <div style='font-size:11.5px;color:#38BDF8;font-weight:700;margin-bottom:6px;'>&#128202; Datos, BI &amp; IA Generativa</div>      <div style='display:flex;flex-wrap:wrap;gap:6px;'><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#FACC15;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><svg width='14' height='14' viewBox='0 0 24 24'><rect x='3' y='13' width='4' height='8' rx='1' fill='#F2C811'/><rect x='10' y='8' width='4' height='13' rx='1' fill='#F2C811'/><rect x='17' y='3' width='4' height='18' rx='1' fill='#F59E0B'/></svg>Power BI / DAX / TMDL</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#22C55E;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoftsqlserver/microsoftsqlserver-plain.svg' style='width:14px;height:14px;object-fit:contain;'/>SQL Server</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#38BDF8;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' style='width:14px;height:14px;object-fit:contain;'/>Python</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#FB7185;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><svg width='14' height='14' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='#FB7185' stroke-width='2'/><circle cx='12' cy='12' r='3' fill='#38BDF8'/></svg>LLMs / RAG / Agentes</span></div>    </div>    <div style='margin-bottom:13px;'>      <div style='font-size:11.5px;color:#94A3B8;font-weight:700;margin-bottom:6px;'>&#9881;&#65039; Backend &amp; Multiplataforma</div>      <div style='display:flex;flex-wrap:wrap;gap:6px;'><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#A78BFA;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg' style='width:14px;height:14px;object-fit:contain;'/>C#</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#A78BFA;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dot-net/dot-net-original.svg' style='width:14px;height:14px;object-fit:contain;'/>.NET / MAUI</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#CBD5E1;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg' style='width:14px;height:14px;object-fit:contain;'/>PHP</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#38BDF8;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg' style='width:14px;height:14px;object-fit:contain;'/>Flutter</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#22C55E;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg' style='width:14px;height:14px;object-fit:contain;'/>Node.js</span></div>    </div>    <div>      <div style='font-size:11.5px;color:#94A3B8;font-weight:700;margin-bottom:6px;'>&#128421;&#65039; Frontend &amp; Web</div>      <div style='display:flex;flex-wrap:wrap;gap:6px;'><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#FB923C;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg' style='width:14px;height:14px;object-fit:contain;'/>HTML5</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#38BDF8;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg' style='width:14px;height:14px;object-fit:contain;'/>CSS3</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#FACC15;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg' style='width:14px;height:14px;object-fit:contain;'/>JavaScript</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#38BDF8;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' style='width:14px;height:14px;object-fit:contain;'/>React</span><span style='display:inline-flex;align-items:center;gap:5px;background:#1E293B;color:#FFFFFF;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #334155;'><img src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg' style='width:14px;height:14px;object-fit:contain;'/>Next.js</span></div>    </div>  </div></div><div style='height:68px;display:flex;align-items:center;justify-content:center;border:1px dashed #24344D;border-radius:10px;background:#0F172A;'></div><div style='background:#162235;border:1px solid #2B3B52;border-radius:10px;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#94A3B8;'>  <div>&#169; 2026 <strong style='color:#FFFFFF;'>Ing. Juancito Pe&#241;a Vizca&#237;no</strong> &bull; Dashboard Ejecutivo de Cuentas por Cobrar (CxC)</div>  <div style='color:#38BDF8;font-weight:600;'>Arquitectura Estrella SQL Server + Power BI PBIP/TMDL</div></div></div>"
+		displayFolder: 04. Narrativa y HTML
+		lineageTag: 7f8a87d7-7ca9-4e77-9563-a907cd6ae1f6
+
+	column ColumnaAux
+		dataType: string
+		isHidden
+		lineageTag: fba9cfd8-7e9b-45e0-ab89-aaa46ff42972
+		summarizeBy: none
+		sourceColumn: ColumnaAux
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = #table({"ColumnaAux"}, {{"1"}})
+				in
+				    Origen
+

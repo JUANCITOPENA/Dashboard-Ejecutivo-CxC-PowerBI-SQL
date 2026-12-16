@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 18.730444009319591,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1183.2175706379917,
+            "y": 21.406221724936671
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "bb064d33-3cb4-41d5-8559-43aef1ce1ffd",
+          "size": {
+            "height": 698,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 864.063097099164,
+            "y": 470.65250231340815
+          },
+          "nodeIndex": "Dim_Clientes",
+          "nodeLineageTag": "a339afab-f68c-4537-b846-f3d31a374fa0",
+          "size": {
+            "height": 355,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 182.89695987564849,
+            "y": 0
+          },
+          "nodeIndex": "Dim_Estatus",
+          "nodeLineageTag": "bad8b7c2-129b-47c8-b742-7a78a274454a",
+          "size": {
+            "height": 275,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 860.19023749114058,
+            "y": 0
+          },
+          "nodeIndex": "Dim_Tiempo",
+          "nodeLineageTag": "650c9ed3-afbc-4dc9-a0c6-3bded12af9e8",
+          "size": {
+            "height": 288,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 174.7683761766838,
+            "y": 590.76546220483715
+          },
+          "nodeIndex": "Dim_Vendedores",
+          "nodeLineageTag": "7c3584a6-72ac-4efe-b957-7a9fb2ed0f0d",
+          "size": {
+            "height": 251,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 539.29896248682871,
+            "y": 150.40483516440582
+          },
+          "nodeIndex": "Fact_CuentasPorCobrar",
+          "nodeLineageTag": "39c92b46-b059-450f-b2d5-6bfde0add9fb",
+          "size": {
+            "height": 424,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 112.11693641406025,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

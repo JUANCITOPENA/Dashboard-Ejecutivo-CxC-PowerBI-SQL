@@ -1,0 +1,58 @@
+table Dim_Clientes
+	lineageTag: a339afab-f68c-4537-b846-f3d31a374fa0
+
+	column ID_Cliente
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 30083925-17c6-427b-b358-293af6ddd0c2
+		summarizeBy: none
+		sourceColumn: ID_Cliente
+
+	column Nombre_Cliente
+		dataType: string
+		lineageTag: 92d23500-3041-4e3c-b9ee-04f5e34c8e38
+		summarizeBy: none
+		sourceColumn: Nombre_Cliente
+
+	column Sector
+		dataType: string
+		lineageTag: 9e7069f2-efac-4147-a09c-30bb2c3aae4e
+		summarizeBy: none
+		sourceColumn: Sector
+
+	column Ciudad_Region
+		dataType: string
+		lineageTag: f1199fcd-a699-4017-8f52-dc59ec98470e
+		summarizeBy: none
+		sourceColumn: Ciudad_Region
+
+	column Limite_Credito
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 8516fcc8-1d78-4b38-a539-486adf5b7143
+		summarizeBy: sum
+		sourceColumn: Limite_Credito
+
+	column Condicion_Pago
+		dataType: string
+		lineageTag: 635337e0-2072-4971-b60e-51df7b42f70a
+		summarizeBy: none
+		sourceColumn: Condicion_Pago
+
+	column Contacto_Cobranza
+		dataType: string
+		lineageTag: 88949791-4ba4-4f53-9a38-4a05416ed395
+		summarizeBy: none
+		sourceColumn: Contacto_Cobranza
+
+	partition Dim_Clientes = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, BaseDatosSQL),
+				    dbo_Dim_Clientes = Origen{[Schema="dbo",Item="Dim_Clientes"]}[Data],
+				    TipoCambiado = Table.TransformColumnTypes(dbo_Dim_Clientes,{{"ID_Cliente", Int64.Type}, {"Nombre_Cliente", type text}, {"Sector", type text}, {"Ciudad_Region", type text}, {"Limite_Credito", Currency.Type}, {"Condicion_Pago", type text}, {"Contacto_Cobranza", type text}})
+				in
+				    TipoCambiado
+

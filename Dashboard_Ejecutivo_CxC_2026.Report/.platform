@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Dashboard_Ejecutivo_CxC_2026"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "eb0b1799-9fba-4b8b-9db0-e187e0d84d61"
+  }
+}

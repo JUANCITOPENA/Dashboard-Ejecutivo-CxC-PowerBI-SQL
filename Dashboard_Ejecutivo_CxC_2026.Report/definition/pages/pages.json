@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "ResumenEjecutivo01",
+    "Autor_JPV",
+    "TT_Resumen_Ejecutivo",
+    "TT_Antiguedad_Mora",
+    "TT_Tendencia_Mensual",
+    "TT_Metodo_Pago"
+  ],
+  "activePageName": "Autor_JPV"
+}

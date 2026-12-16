@@ -1,0 +1,52 @@
+table Dim_Vendedores
+	lineageTag: 7c3584a6-72ac-4efe-b957-7a9fb2ed0f0d
+
+	column ID_Vendedor
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 91e759e3-39b1-41ee-b8da-4f015196221a
+		summarizeBy: none
+		sourceColumn: ID_Vendedor
+
+	column Nombre_Vendedor
+		dataType: string
+		lineageTag: cb3993ba-fba0-49a8-9607-0d61602b8428
+		summarizeBy: none
+		sourceColumn: Nombre_Vendedor
+
+	column Sucursal
+		dataType: string
+		lineageTag: 22f8286b-db5b-4499-80e2-8b57cfdee3c7
+		summarizeBy: none
+		sourceColumn: Sucursal
+
+	column Meta_Cobro_Mes
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: ee36599b-ac52-4600-966e-d6626b02c536
+		summarizeBy: sum
+		sourceColumn: Meta_Cobro_Mes
+
+	column Telefono
+		dataType: string
+		lineageTag: 2f9bdff3-1256-474b-835d-4cac9f6f15ba
+		summarizeBy: none
+		sourceColumn: Telefono
+
+	column Correo
+		dataType: string
+		lineageTag: 1f68fabd-ac5b-4840-907a-af63ad89cb2e
+		summarizeBy: none
+		sourceColumn: Correo
+
+	partition Dim_Vendedores = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, BaseDatosSQL),
+				    dbo_Dim_Vendedores = Origen{[Schema="dbo",Item="Dim_Vendedores"]}[Data],
+				    TipoCambiado = Table.TransformColumnTypes(dbo_Dim_Vendedores,{{"ID_Vendedor", Int64.Type}, {"Nombre_Vendedor", type text}, {"Sucursal", type text}, {"Meta_Cobro_Mes", Currency.Type}, {"Telefono", type text}, {"Correo", type text}})
+				in
+				    TipoCambiado
+

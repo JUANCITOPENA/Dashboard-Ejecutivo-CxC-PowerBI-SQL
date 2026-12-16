@@ -1,0 +1,53 @@
+table Dim_Estatus
+	lineageTag: bad8b7c2-129b-47c8-b742-7a78a274454a
+
+	column ID_Estatus
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 69652cd2-7ee9-4f93-bc2c-6501a116fb02
+		summarizeBy: none
+		sourceColumn: ID_Estatus
+
+	column Codigo_Estatus
+		dataType: string
+		lineageTag: 26bcd8ec-73ad-45b3-8036-06641fa26a2c
+		summarizeBy: none
+		sourceColumn: Codigo_Estatus
+
+	column Descripcion_Estatus
+		dataType: string
+		lineageTag: 5b92e84c-eb83-41c5-a39e-ec49ca2dc5c0
+		summarizeBy: none
+		sourceColumn: Descripcion_Estatus
+		sortByColumn: ID_Estatus
+
+	column Tramo_Mora
+		dataType: string
+		lineageTag: a1065910-f303-40d3-ad86-6f4478b9d956
+		summarizeBy: none
+		sourceColumn: Tramo_Mora
+		sortByColumn: ID_Estatus
+
+	column Nivel_Riesgo
+		dataType: string
+		lineageTag: 8c7f37a2-af2f-46a7-8c1a-2191ce1c8867
+		summarizeBy: none
+		sourceColumn: Nivel_Riesgo
+
+	column Color_Alerta
+		dataType: string
+		lineageTag: 04394534-3341-4917-a0c2-bc3285a05f62
+		summarizeBy: none
+		sourceColumn: Color_Alerta
+
+	partition Dim_Estatus = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, BaseDatosSQL),
+				    dbo_Dim_Estatus = Origen{[Schema="dbo",Item="Dim_Estatus"]}[Data],
+				    TipoCambiado = Table.TransformColumnTypes(dbo_Dim_Estatus,{{"ID_Estatus", Int64.Type}, {"Codigo_Estatus", type text}, {"Descripcion_Estatus", type text}, {"Tramo_Mora", type text}, {"Nivel_Riesgo", type text}, {"Color_Alerta", type text}})
+				in
+				    TipoCambiado
+

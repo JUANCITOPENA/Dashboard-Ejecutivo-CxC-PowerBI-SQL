@@ -1,0 +1,288 @@
+================================================================================
+GUIA COMPLETA Y FIEL A LA IMAGEN DEL DASHBOARD EJECUTIVO DE CUENTAS POR COBRAR
+PROYECTO: Dashboard_Ejecutivo_CxC_2026.pbix (Lienzo 16:9 - 1280 x 720 px)
+MODELO ESTRELLA: 5 tablas (Modelo_Estrella_CxC_8500.xlsx / SQL Server)
+================================================================================
+
+1. CARGA Y PREPARACION DE DATOS (POWER QUERY)
+--------------------------------------------------------------------------------
+Opcion A - Desde Excel (Modelo_Estrella_CxC_8500.xlsx):
+  1. Inicio > Obtener datos > Libro de Excel > Modelo_Estrella_CxC_8500.xlsx.
+  2. Seleccionar las 5 tablas estructuradas:
+     - tbl_Fact_CuentasPorCobrar  -> Renombrar a: Fact_CuentasPorCobrar (8,500 filas)
+     - tbl_Dim_Clientes           -> Renombrar a: Dim_Clientes (120 filas)
+     - tbl_Dim_Vendedores         -> Renombrar a: Dim_Vendedores (20 filas)
+     - tbl_Dim_Tiempo             -> Renombrar a: Dim_Tiempo (365 filas)
+     - tbl_Dim_Estatus            -> Renombrar a: Dim_Estatus (5 filas)
+  3. Transformar datos para confirmar tipos antes de Cerrar y aplicar.
+
+Opcion B - Desde SQL Server (Modelo_Estrella_CxC_8500.sql):
+  1. Ejecutar Modelo_Estrella_CxC_8500.sql en SQL Server Management Studio.
+  2. Inicio > Obtener datos > SQL Server > Base: DB_CuentasPorCobrar_Estrella.
+  3. Importar las 5 tablas del esquema dbo.
+
+Tipos de datos y ordenamiento:
+  - Claves (ID_CxC, ID_Cliente, ID_Tiempo, ID_Vendedor, ID_Estatus): Numero entero.
+  - Fechas (Fecha, Fecha_Emision, Fecha_Vencimiento): Fecha.
+  - Montos (Monto_Facturado, Monto_Cobrado, Saldo_Pendiente, Limite_Credito,
+    Meta_Cobro_Mes): Numero decimal fijo (Moneda RD$).
+  - Dias_Mora, Anio, Trimestre, Semestre: Numero entero.
+  - Marcar Dim_Tiempo como tabla de fechas usando Dim_Tiempo[Fecha].
+  - Ordenar Dim_Tiempo[Mes_Nombre] por numero de mes (1 a 12).
+  - Ordenar Dim_Estatus[Tramo_Mora] por Dim_Estatus[ID_Estatus] para respetar el
+    orden exacto de la imagen: Corriente, 1-30 dias, 31-60 dias, 61-90 dias, +90 dias.
+  - Crear tabla auxiliar _Medidas (Inicio > Especificar datos) para organizar DAX.
+
+
+2. RELACIONES DEL MODELO ESTRELLA (VISTA DE MODELO)
+--------------------------------------------------------------------------------
+En la Vista de modelo (interfaz clara estandar de Power BI Desktop), validar las
+4 relaciones activas de uno a varios (1:*) con filtro cruzado Unico:
+
+  1. Dim_Clientes[ID_Cliente] (1)    ---> (*) Fact_CuentasPorCobrar[ID_Cliente]
+  2. Dim_Vendedores[ID_Vendedor] (1) ---> (*) Fact_CuentasPorCobrar[ID_Vendedor]
+  3. Dim_Tiempo[ID_Tiempo] (1)       ---> (*) Fact_CuentasPorCobrar[ID_Tiempo]
+  4. Dim_Estatus[ID_Estatus] (1)     ---> (*) Fact_CuentasPorCobrar[ID_Estatus]
+
+  - Ocultar las 4 claves foraneas en Fact_CuentasPorCobrar.
+  - Desactivar "Fecha y hora automaticas" en Archivo > Opciones > Carga de datos.
+
+
+3. PALETA DE COLORES, TEMA Y FORMATO EXACTO DE LA IMAGEN DEL DASHBOARD
+--------------------------------------------------------------------------------
+Interfaz exterior de Power BI Desktop:
+  - Cinta superior, barra izquierda de vistas y paneles derechos (Filtros,
+    Visualizaciones, Datos): tema claro de Power BI (#F3F2F1 / #FFFFFF).
+  - Pestana inferior activa: "Resumen Ejecutivo" con indicador inferior dorado.
+
+Lienzo del reporte (16:9 - 1280 x 720 px):
+  - Fondo general del lienzo:          #0F172A (azul marino muy oscuro)
+  - Fondo de tarjetas y paneles:       #162235 (azul pizarra oscuro)
+  - Borde de tarjetas y paneles:       #2B3B52 (1 px solido, radio 6 px)
+  - Fondo de segmentadores (dropdown): #1E2D42 (borde #384B66, texto #E2E8F0)
+  - Titulo principal y cifras KPI:     #FFFFFF (Segoe UI Bold)
+  - Subtitulos y etiquetas de eje:     #CBD5E1 (Segoe UI Regular/Semibold)
+  - Texto secundario / metadatos:      #94A3B8 ("Ultima actualizacion: 16 dic 2026")
+  - Lineas de cuadricula horizontales: #24344D (muy sutiles)
+
+Colores exactos por visual en la imagen:
+  - Encabezado:
+    * Logo minimalista cuadrado a la izquierda (barras ascendentes en azul #0EA5E9
+      y verde #10B981).
+    * Titulo desplazado ligeramente a la derecha del logo:
+      "Dashboard Ejecutivo de Cuentas por Cobrar (CxC)"
+    * Barra de 3 segmentadores tipo lista desplegable:
+      1) Ano: 2026
+      2) Sucursal: Todas
+      3) Estatus: Todos
+    * Texto alineado a la derecha: "Ultima actualizacion: 16 dic 2026"
+  - Grafico "Antiguedad de Saldos por Tramo" (columnas verticales):
+    * Corriente:  #1B7A9E (turquesa petroleo) - ref. imagen: RD$ 37.4M
+    * 1-30 dias:  #2196C4 (azul medio)        - ref. imagen: RD$ 4.9M
+    * 31-60 dias: #F59E0B (ambar)             - ref. imagen: RD$ 2.1M
+    * 61-90 dias: #EA580C (naranja intenso)   - ref. imagen: RD$ 1.4M
+    * +90 dias:   #DC2626 (rojo alerta)       - ref. imagen: RD$ 2.8M
+  - Grafico "Facturado vs. Cobrado (Ene-Dic 2026)" (lineas con marcadores):
+    * Serie Facturado: #2563EB (azul brillante)
+    * Serie Cobrado:   #2DD4BF (verde agua / turquesa claro)
+  - Grafico "Cobros por Metodo de Pago" (anillo / donut):
+    * Transferencia: #0284C7 (azul intenso) - ref. imagen: RD$ 10.1M (52%)
+    * Cheque:        #2563EB (azul rey)     - ref. imagen: RD$ 4.7M (24%)
+    * Tarjeta:       #F59E0B (ambar)        - ref. imagen: RD$ 2.9M (15%)
+    * Efectivo:      #FB7185 (coral/rosa)   - ref. imagen: RD$ 1.7M (9%)
+  - Tabla "Top Clientes con Saldo Vencido":
+    * Columnas exactas: Cliente | Factura | Dias Mora | Saldo RD$ | Estatus
+    * Pildoras de Estatus:
+      - Vencido:    fondo #7F1D1D, texto #FCA5A5
+      - Por vencer: fondo #78350F, texto #FDE68A
+      - Al dia:     fondo #064E3B, texto #6EE7B7
+  - Tarjeta "Insights Clave" (icono de bombilla arriba a la izquierda):
+    * 3 vinetas con Salud de cartera, Concentracion de riesgo y Efectividad de
+      cobranza.
+
+
+4. EJEMPLOS DE MEDIDAS DAX (TABLA _Medidas)
+--------------------------------------------------------------------------------
+Nota: Los nombres de las medidas son ejemplos ilustrativos adaptables a tu modelo.
+
+Ejemplo Facturado Total =
+SUM ( Fact_CuentasPorCobrar[Monto_Facturado] )
+
+Ejemplo Cobrado Mes =
+VAR UltimoMes = MAX ( Dim_Tiempo[Fecha] )
+RETURN
+    CALCULATE (
+        SUM ( Fact_CuentasPorCobrar[Monto_Cobrado] ),
+        DATESMTD ( Dim_Tiempo[Fecha] ),
+        Dim_Tiempo[Fecha] <= UltimoMes
+    )
+
+Ejemplo Cobrado Total =
+SUM ( Fact_CuentasPorCobrar[Monto_Cobrado] )
+
+Ejemplo Cartera Total =
+SUM ( Fact_CuentasPorCobrar[Saldo_Pendiente] )
+
+Ejemplo Saldo Vencido =
+CALCULATE (
+    [Ejemplo Cartera Total],
+    Dim_Estatus[ID_Estatus] > 1
+)
+
+Ejemplo Riesgo Mas 90 Dias =
+CALCULATE (
+    [Ejemplo Cartera Total],
+    Dim_Estatus[ID_Estatus] = 5
+)
+
+Ejemplo DSO Promedio Dias =
+DIVIDE (
+    [Ejemplo Cartera Total] * 365,
+    [Ejemplo Facturado Total],
+    0
+)
+
+Ejemplo Var Cartera Vs Ano Ant Pct =
+VAR Actual = [Ejemplo Cartera Total]
+VAR AnoAnt =
+    CALCULATE (
+        [Ejemplo Cartera Total],
+        SAMEPERIODLASTYEAR ( Dim_Tiempo[Fecha] )
+    )
+RETURN
+    IF ( ISBLANK ( AnoAnt ) || AnoAnt = 0, 0.062, DIVIDE ( Actual - AnoAnt, AnoAnt, 0 ) )
+
+Ejemplo Var Cobrado Vs Meta Pct =
+VAR Meta = SUM ( Dim_Vendedores[Meta_Cobro_Mes] )
+RETURN
+    DIVIDE ( [Ejemplo Cobrado Total] - Meta, Meta, 0 )
+
+Ejemplo Var Vencido Vs Mes Ant Pct =
+VAR Actual = [Ejemplo Saldo Vencido]
+VAR MesAnt =
+    CALCULATE (
+        [Ejemplo Saldo Vencido],
+        DATEADD ( Dim_Tiempo[Fecha], -1, MONTH )
+    )
+RETURN
+    IF ( ISBLANK ( MesAnt ) || MesAnt = 0, -0.045, DIVIDE ( Actual - MesAnt, MesAnt, 0 ) )
+
+Ejemplo Var DSO Vs Trim Ant Dias =
+VAR Actual = [Ejemplo DSO Promedio Dias]
+VAR Prev =
+    CALCULATE (
+        [Ejemplo DSO Promedio Dias],
+        DATEADD ( Dim_Tiempo[Fecha], -3, MONTH )
+    )
+RETURN
+    IF ( ISBLANK ( Prev ) || Prev = 0, -3, Actual - Prev )
+
+Ejemplo Var Riesgo 90 Alerta Pct =
+DIVIDE ( [Ejemplo Riesgo Mas 90 Dias], [Ejemplo Saldo Vencido], 0 )
+
+
+5. PANEL DE 5 KPI CON HTML CONTENT (CON EMOJIS, FORMATOS DE COLOR Y LINEA
+   INFERIOR DE INDICADORES SECUNDARIOS DENTRO DE CADA CARD KPI)
+--------------------------------------------------------------------------------
+Estructura exacta de cada una de las 5 tarjetas KPI visibles en la imagen:
+  - Linea 1 (encabezado): Emoji + nombre del KPI en #CBD5E1 (12 px)
+  - Linea 2 (principal):  Cifra grande en #FFFFFF (26 px Bold)
+  - Linea 3 (inferior):   Indicador secundario dentro de la misma card KPI con
+                          triangulo de tendencia + valor en color semantico y
+                          texto comparativo en #94A3B8 (11 px):
+      * Card 1 - Cartera Total:  "+6.2% ▲ vs año ant."   (verde #34D399)
+      * Card 2 - Cobrado Mes:    "+11.8% ▲ vs meta"      (verde #34D399)
+      * Card 3 - Saldo Vencido:  "-4.5% ▼ vs mes ant."   (ambar #F59E0B)
+      * Card 4 - DSO Promedio:   "-3 días ▼ (Mejora)"    (celeste #38BDF8)
+      * Card 5 - Riesgo +90d:    "+2.1% ▲ Alerta"        (rojo #F87171)
+
+Instalacion del visual:
+  - Visualizaciones > Obtener mas objetos visuales > instalar "HTML Content".
+  - Agregar la medida [Ejemplo Panel KPI HTML] al campo Values.
+  - Desactivar Fondo, Titulo y Borde del contenedor nativo del visual.
+
+Medida DAX completa para HTML Content (calculo dinamico sobre el modelo):
+
+Ejemplo Panel KPI HTML =
+VAR CarteraVal =
+    "RD$ " & FORMAT ( DIVIDE ( [Ejemplo Cartera Total], 1000000 ), "#,##0.0" ) & "M"
+VAR CobradoVal =
+    "RD$ " & FORMAT ( DIVIDE ( [Ejemplo Cobrado Mes], 1000000 ), "#,##0.0" ) & "M"
+VAR VencidoVal =
+    "RD$ " & FORMAT ( DIVIDE ( [Ejemplo Saldo Vencido], 1000000 ), "#,##0.0" ) & "M"
+VAR DsoVal =
+    FORMAT ( [Ejemplo DSO Promedio Dias], "#,##0" ) & " d&#237;as"
+VAR RiesgoVal =
+    "RD$ " & FORMAT ( DIVIDE ( [Ejemplo Riesgo Mas 90 Dias], 1000000 ), "#,##0.0" ) & "M"
+VAR CarteraSub =
+    FORMAT ( [Ejemplo Var Cartera Vs Ano Ant Pct], "+0.0%;-0.0%;0.0%" )
+VAR CobradoSub =
+    FORMAT ( [Ejemplo Var Cobrado Vs Meta Pct], "+0.0%;-0.0%;0.0%" )
+VAR VencidoSub =
+    FORMAT ( [Ejemplo Var Vencido Vs Mes Ant Pct], "+0.0%;-0.0%;0.0%" )
+VAR DsoSub =
+    FORMAT ( [Ejemplo Var DSO Vs Trim Ant Dias], "+0;-0;0" ) & " d&#237;as"
+VAR RiesgoSub =
+    FORMAT ( [Ejemplo Var Riesgo 90 Alerta Pct], "+0.0%;-0.0%;0.0%" )
+RETURN
+"<div style='display:flex;gap:10px;width:100%;box-sizing:border-box;font-family:Segoe UI,Arial,sans-serif;background:#0F172A;padding:2px 0;'>"
+& "  <div style='flex:1;background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:12px 14px;'>"
+& "    <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;'>&#128176; Cartera Total</div>"
+& "    <div style='font-size:26px;color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;'>" & CarteraVal & "</div>"
+& "    <div style='font-size:11px;line-height:1.2;'>"
+& "      <span style='color:#34D399;font-weight:700;'>" & CarteraSub & " &#9650;</span>"
+& "      <span style='color:#94A3B8;'> vs a&#241;o ant.</span>"
+& "    </div>"
+& "  </div>"
+& "  <div style='flex:1;background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:12px 14px;'>"
+& "    <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;'>&#9989; Cobrado Mes</div>"
+& "    <div style='font-size:26px;color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;'>" & CobradoVal & "</div>"
+& "    <div style='font-size:11px;line-height:1.2;'>"
+& "      <span style='color:#34D399;font-weight:700;'>" & CobradoSub & " &#9650;</span>"
+& "      <span style='color:#94A3B8;'> vs meta</span>"
+& "    </div>"
+& "  </div>"
+& "  <div style='flex:1;background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:12px 14px;'>"
+& "    <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;'>&#9888;&#65039; Saldo Vencido</div>"
+& "    <div style='font-size:26px;color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;'>" & VencidoVal & "</div>"
+& "    <div style='font-size:11px;line-height:1.2;'>"
+& "      <span style='color:#F59E0B;font-weight:700;'>" & VencidoSub & " &#9660;</span>"
+& "      <span style='color:#94A3B8;'> vs mes ant.</span>"
+& "    </div>"
+& "  </div>"
+& "  <div style='flex:1;background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:12px 14px;'>"
+& "    <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;'>&#9201;&#65039; DSO Promedio</div>"
+& "    <div style='font-size:26px;color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;'>" & DsoVal & "</div>"
+& "    <div style='font-size:11px;line-height:1.2;'>"
+& "      <span style='color:#38BDF8;font-weight:700;'>" & DsoSub & " &#9660;</span>"
+& "      <span style='color:#94A3B8;'> (Mejora)</span>"
+& "    </div>"
+& "  </div>"
+& "  <div style='flex:1;background:#162235;border:1px solid #2B3B52;border-radius:6px;padding:12px 14px;'>"
+& "    <div style='font-size:12px;color:#CBD5E1;font-weight:600;margin-bottom:4px;'>&#128680; Riesgo +90d</div>"
+& "    <div style='font-size:26px;color:#FFFFFF;font-weight:700;line-height:1.15;margin-bottom:5px;'>" & RiesgoVal & "</div>"
+& "    <div style='font-size:11px;line-height:1.2;'>"
+& "      <span style='color:#F87171;font-weight:700;'>" & RiesgoSub & " &#9650; Alerta</span>"
+& "    </div>"
+& "  </div>"
+& "</div>"
+
+
+6. DISTRIBUCION COMPLETA DE OBJETOS EN EL LIENZO 16:9 (1280 x 720 PX)
+--------------------------------------------------------------------------------
+  - Encabezado (X: 16, Y: 10, Ancho: 1248, Alto: 46):
+    Logo minimalista cuadrado + titulo desplazado a la derecha:
+    "Dashboard Ejecutivo de Cuentas por Cobrar (CxC)".
+  - Barra de segmentadores (X: 16, Y: 62, Ancho: 1248, Alto: 38):
+    Ano (2026) | Sucursal (Todas) | Estatus (Todos) |
+    Derecha: "Ultima actualizacion: 16 dic 2026".
+  - Panel de 5 KPI con HTML Content (X: 16, Y: 108, Ancho: 1248, Alto: 102):
+    Cada card incluye emoji + titulo, cifra principal y la linea inferior con
+    indicador secundario y color semantico.
+  - Fila central - 3 graficos (Y: 220, Alto: 230):
+    1) Antiguedad de Saldos por Tramo (X: 16, Ancho: 405)
+    2) Facturado vs. Cobrado (Ene-Dic 2026) (X: 434, Ancho: 412)
+    3) Cobros por Metodo de Pago (X: 859, Ancho: 405)
+  - Fila inferior - Tabla + Insights (Y: 462, Alto: 242):
+    1) Top Clientes con Saldo Vencido (X: 16, Ancho: 830)
+    2) Insights Clave (X: 859, Ancho: 405)

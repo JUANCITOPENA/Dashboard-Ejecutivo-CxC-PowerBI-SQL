@@ -1,0 +1,111 @@
+table Fact_CuentasPorCobrar
+	lineageTag: 39c92b46-b059-450f-b2d5-6bfde0add9fb
+
+	column ID_CxC
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 3a08a837-d085-4ee4-a23f-c63827cedf5e
+		summarizeBy: none
+		sourceColumn: ID_CxC
+
+	column ID_Cliente
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cd81954f-a9ae-4b1d-8281-e1ffa5095fee
+		summarizeBy: none
+		sourceColumn: ID_Cliente
+
+	column ID_Tiempo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8824d4d5-9163-4385-9171-43411cfa1a2b
+		summarizeBy: none
+		sourceColumn: ID_Tiempo
+
+	column ID_Vendedor
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7a2a5135-d7d0-4b35-b3dd-4c955fae1ebb
+		summarizeBy: none
+		sourceColumn: ID_Vendedor
+
+	column ID_Estatus
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b222259e-246e-4cdc-bc25-9bd3462ba16b
+		summarizeBy: none
+		sourceColumn: ID_Estatus
+
+	column Numero_Factura
+		dataType: string
+		lineageTag: 62cce3c7-fcbd-4fc2-874f-65937d66d093
+		summarizeBy: none
+		sourceColumn: Numero_Factura
+
+	column Fecha_Emision
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 18d3cc1d-1c3b-4831-909b-429f22ffa581
+		summarizeBy: none
+		sourceColumn: Fecha_Emision
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Fecha_Vencimiento
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 38ae07bf-cef7-4779-926e-3cc08f15e4f4
+		summarizeBy: none
+		sourceColumn: Fecha_Vencimiento
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Metodo_Pago
+		dataType: string
+		lineageTag: d0eb5209-61f1-41ac-81cb-cff62b5fad82
+		summarizeBy: none
+		sourceColumn: Metodo_Pago
+
+	column Monto_Facturado
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 123cd9c5-b422-476f-8259-6919f1c2884f
+		summarizeBy: sum
+		sourceColumn: Monto_Facturado
+
+	column Monto_Cobrado
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 068485dc-51f1-414e-ba74-4a4f02d8d126
+		summarizeBy: sum
+		sourceColumn: Monto_Cobrado
+
+	column Saldo_Pendiente
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: d954b557-ed92-4b69-85e2-e119472bc563
+		summarizeBy: sum
+		sourceColumn: Saldo_Pendiente
+
+	column Dias_Mora
+		dataType: int64
+		formatString: 0
+		lineageTag: 8cdae2cc-5d96-4408-8bbc-a85ac5583266
+		summarizeBy: average
+		sourceColumn: Dias_Mora
+
+	partition Fact_CuentasPorCobrar = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, BaseDatosSQL),
+				    dbo_Fact_CuentasPorCobrar = Origen{[Schema="dbo",Item="Fact_CuentasPorCobrar"]}[Data],
+				    TipoCambiado = Table.TransformColumnTypes(dbo_Fact_CuentasPorCobrar,{{"ID_CxC", Int64.Type}, {"ID_Cliente", Int64.Type}, {"ID_Tiempo", Int64.Type}, {"ID_Vendedor", Int64.Type}, {"ID_Estatus", Int64.Type}, {"Numero_Factura", type text}, {"Fecha_Emision", type date}, {"Fecha_Vencimiento", type date}, {"Metodo_Pago", type text}, {"Monto_Facturado", Currency.Type}, {"Monto_Cobrado", Currency.Type}, {"Saldo_Pendiente", Currency.Type}, {"Dias_Mora", Int64.Type}})
+				in
+				    TipoCambiado
+

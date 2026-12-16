@@ -1,0 +1,73 @@
+table Dim_Tiempo
+	lineageTag: 650c9ed3-afbc-4dc9-a0c6-3bded12af9e8
+	dataCategory: Time
+
+	column ID_Tiempo
+		dataType: int64
+		formatString: 0
+		lineageTag: fa83c82b-b327-470c-87ca-02f3111923a7
+		summarizeBy: none
+		sourceColumn: ID_Tiempo
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 1a5c56c4-42eb-447c-9731-6d72fcdaacd4
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 21647082-9d93-486c-94f0-064955288084
+		summarizeBy: none
+		sourceColumn: Anio
+
+	column Mes_Nombre
+		dataType: string
+		lineageTag: e62d7789-f8ba-45a2-b326-f12de8ff4b22
+		summarizeBy: none
+		sourceColumn: Mes_Nombre
+		sortByColumn: Mes_Numero
+
+	column Mes_Numero
+		dataType: int64
+		formatString: 0
+		lineageTag: 46cbe76b-2ada-49c6-8303-ea9f36ff1f29
+		summarizeBy: none
+		sourceColumn: Mes_Numero
+
+	column Trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e9dd80f-2c88-4336-831b-e2b07fb72e29
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+	column Semestre
+		dataType: int64
+		formatString: 0
+		lineageTag: c117037a-2c96-4944-8596-a837141740d2
+		summarizeBy: none
+		sourceColumn: Semestre
+
+	column Dia_Semana
+		dataType: string
+		lineageTag: eb6b55bb-f8c8-4662-b61f-271f9bae4547
+		summarizeBy: none
+		sourceColumn: Dia_Semana
+
+	partition Dim_Tiempo = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, BaseDatosSQL),
+				    dbo_Dim_Tiempo = Origen{[Schema="dbo",Item="Dim_Tiempo"]}[Data],
+				    ConMesNumero = Table.AddColumn(dbo_Dim_Tiempo, "Mes_Numero", each Date.Month([Fecha]), Int64.Type),
+				    TipoCambiado = Table.TransformColumnTypes(ConMesNumero,{{"ID_Tiempo", Int64.Type}, {"Fecha", type date}, {"Anio", Int64.Type}, {"Mes_Nombre", type text}, {"Mes_Numero", Int64.Type}, {"Trimestre", Int64.Type}, {"Semestre", Int64.Type}, {"Dia_Semana", type text}})
+				in
+				    TipoCambiado
+

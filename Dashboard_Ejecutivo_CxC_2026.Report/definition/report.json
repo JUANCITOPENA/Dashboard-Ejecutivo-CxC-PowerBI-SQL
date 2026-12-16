@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY24SU10",
+      "reportVersionAtImport": {
+        "visual": "1.8.95",
+        "report": "2.0.95",
+        "page": "1.3.95"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "CxC_Dark_Executive_2026",
+      "reportVersionAtImport": {
+        "visual": "1.8.95",
+        "report": "2.0.95",
+        "page": "1.3.95"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "CxC_Dark_Executive_2026",
+          "path": "CxC_Dark_Executive_2026",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "facebook_hd057655440928620294.png",
+          "path": "facebook_hd057655440928620294.png",
+          "type": "Image"
+        },
+        {
+          "name": "github_hd8846552565616576.png",
+          "path": "github_hd8846552565616576.png",
+          "type": "Image"
+        },
+        {
+          "name": "instagram_hd3889403983583185.png",
+          "path": "instagram_hd3889403983583185.png",
+          "type": "Image"
+        },
+        {
+          "name": "linkedin_hd708631258328053.png",
+          "path": "linkedin_hd708631258328053.png",
+          "type": "Image"
+        },
+        {
+          "name": "youtube_hd18492903156536888.png",
+          "path": "youtube_hd18492903156536888.png",
+          "type": "Image"
+        }
+      ]
+    },
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY24SU10",
+          "path": "BaseThemes/CY24SU10.json",
+          "type": "BaseTheme"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "useEnhancedTooltips": false
+  },
+  "linguisticSchemaSyncVersion": 2
+}

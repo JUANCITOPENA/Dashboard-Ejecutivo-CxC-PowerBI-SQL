@@ -1,0 +1,16 @@
+relationship 383e9936-6c1f-4faa-9256-1bfb42f6a47c
+	fromColumn: Fact_CuentasPorCobrar.ID_Cliente
+	toColumn: Dim_Clientes.ID_Cliente
+
+relationship 017555a2-e959-4a56-8f20-8fa553067720
+	fromColumn: Fact_CuentasPorCobrar.ID_Vendedor
+	toColumn: Dim_Vendedores.ID_Vendedor
+
+relationship 453c033f-9973-4036-8f4a-9b95a25acf76
+	fromColumn: Fact_CuentasPorCobrar.ID_Tiempo
+	toColumn: Dim_Tiempo.ID_Tiempo
+
+relationship fbb0f1a1-7588-4ce1-8e20-b1230024882c
+	fromColumn: Fact_CuentasPorCobrar.ID_Estatus
+	toColumn: Dim_Estatus.ID_Estatus
+

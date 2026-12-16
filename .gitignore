@@ -1,0 +1,8 @@
+*.abf
+*.pbix
+.pbi/localSettings.json
+.pbi/cache.abf
+.backup/
+__pycache__/
+*.tmp
+~$*.xlsx

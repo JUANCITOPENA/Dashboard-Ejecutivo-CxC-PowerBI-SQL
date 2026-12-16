@@ -1,0 +1,10 @@
+expression ServidorSQL = "10.0.0.15" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bbd9eecb-62b5-4f25-89d5-1baca82ffba2
+
+	annotation PBI_ResultType = Text
+
+expression BaseDatosSQL = "DB_CuentasPorCobrar_Estrella" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 00f2c76c-fc26-479c-b576-38d699125078
+
+	annotation PBI_ResultType = Text
+
